@@ -6,10 +6,12 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./js/gs1-check.js"
+    ".": "./js/gs1-check.js",
+    "./keys": "./js/gs1-keys.js"
   },
   "files": [
     "js/gs1-check.js",
+    "js/gs1-keys.js",
     "vectors/test-vectors.json",
     "LICENSE",
     "README.md"
