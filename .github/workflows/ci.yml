@@ -35,3 +35,16 @@ jobs:
       - name: Committed gs1-check.wasm matches a fresh build
         run: git diff --exit-code -- wasm/gs1-check.wasm
       - run: npm test
+
+  test-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm --prefix app ci
+      - run: npm --prefix app test
+      - run: npm --prefix app run build
