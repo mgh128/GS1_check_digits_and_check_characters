@@ -19,7 +19,7 @@ checked against Release 26.0 (ratified January 2026).
 | --- | --- |
 | Shared test vectors (`vectors/`) | Done |
 | Plain JavaScript ES module (`js/`) | Done |
-| Presets for individual GS1 keys | Planned |
+| Presets for individual GS1 keys (`js/gs1-keys.js`) | Done |
 | WebAssembly module (Rust) with demo page | Planned |
 | Vue 3 web app with interactive explanations | Planned |
 
@@ -102,6 +102,48 @@ and `explainCheckCharacterPair`. The published lookup tables are exported as
 frozen constants: `WEIGHTED_PRODUCTS`, `PRICE_WEIGHT_FACTORS_4`,
 `PRICE_WEIGHT_FACTORS_5`, `AI_ENCODABLE_CHARACTERS`, `CHECK_CHARACTERS` and
 `PRIME_WEIGHTS`.
+
+## Key presets
+
+`js/gs1-keys.js` knows where the check digit or check character pair sits in
+each GS1 identification key that has one, following the element string
+definitions in section 3 of the General Specifications.
+
+| Preset | Check | Structure | Section |
+| --- | --- | --- | --- |
+| `GTIN-8`, `GTIN-12`, `GTIN-13`, `GTIN-14` | Check digit | 8, 12, 13 or 14 digits | 3.3.2 |
+| `SSCC` | Check digit | 18 digits | 3.3.1 |
+| `GLN` | Check digit | 13 digits | 3.7.9 |
+| `GSIN` | Check digit | 17 digits | 3.7.3 |
+| `GSRN` | Check digit | 18 digits | 3.9.15 |
+| `GRAI` | Check digit at position 13 | 13 digits, then an optional serial component of up to 16 characters | 3.9.3 |
+| `GDTI` | Check digit at position 13 | 13 digits, then an optional serial component of up to 17 characters | 3.5.11 |
+| `GCN` | Check digit at position 13 | 13 digits, then an optional serial component of up to 12 digits | 3.5.13 |
+| `GMN` | Check character pair | Up to 25 characters including the pair | 3.9.13 |
+| `HIDRI` | Check character pair | Up to 25 characters including the pair | 3.9.14 |
+
+```js
+import { verifyKey, completeKey, keyCheck, splitKey } from './js/gs1-keys.js';
+
+verifyKey('SSCC', '376104250021234569');            // true
+verifyKey('GRAI', '4012345000016AB-12/x');          // true, serial ignored by the check
+keyCheck('GLN', '401234500001');                    // '6'
+completeKey('GDTI', '401234500001', 'DOC-1');       // '4012345000016DOC-1'
+completeKey('GMN', '1987654Ad4X4bL5ttr2310c');      // '1987654Ad4X4bL5ttr2310c2K'
+splitKey('GRAI', '4012345000016AB-12/x');
+// { key: 'GRAI', check: 'digit', data: '401234500001', checkValue: '6',
+//   checkPosition: 12, serial: 'AB-12/x' }
+```
+
+Values are the keys themselves, without an Application Identifier. A GRAI is
+given without the leading zero that AI (8003) places in front of it. A value
+with the wrong structure throws a `Gs1CheckError`; a value with the right
+structure and a wrong check returns `false`.
+
+GIAI, GINC and CPID have no check digit or check character, so they have no
+preset. The presets do not check GS1 Company Prefix validity or rules that
+depend on it, such as the non-numeric character that a HIDRI grouping
+reference must contain.
 
 ## Test vectors
 

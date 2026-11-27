@@ -36,5 +36,21 @@
     { "origin": "derived", "input": "A", "sum": 58, "checkValue": 58, "c1": 1, "c2": 26, "checkCharacters": "3U", "result": "A3U" },
     { "origin": "derived", "input": "!", "sum": 0, "checkValue": 0, "c1": 0, "c2": 0, "checkCharacters": "22", "result": "!22" },
     { "origin": "derived", "input": "zzzzzzzzzzzzzzzzzzzzzzz", "sum": 70794, "checkValue": 345, "c1": 10, "c2": 25, "checkCharacters": "CT", "result": "zzzzzzzzzzzzzzzzzzzzzzzCT" }
+  ],
+  "keys": [
+    {"origin":"derived","key":"GTIN-8","data":"1234567","check":"0","value":"12345670"},
+    {"origin":"derived","key":"GTIN-12","data":"03600029145","check":"2","value":"036000291452"},
+    {"origin":"derived","key":"GTIN-13","data":"629104150021","check":"3","value":"6291041500213"},
+    {"origin":"derived","key":"GTIN-14","data":"0629104150021","check":"3","value":"06291041500213"},
+    {"origin":"spec","reference":"Table 7-9 (18-digit field)","key":"SSCC","data":"37610425002123456","check":"9","value":"376104250021234569"},
+    {"origin":"derived","key":"GLN","data":"401234500001","check":"6","value":"4012345000016"},
+    {"origin":"derived","key":"GSIN","data":"4012345000000001","check":"6","value":"40123450000000016"},
+    {"origin":"derived","key":"GSRN","data":"40123450000000001","check":"2","value":"401234500000000012"},
+    {"origin":"derived","key":"GRAI","data":"401234500001","check":"6","value":"4012345000016"},
+    {"origin":"derived","key":"GRAI","data":"401234500001","check":"6","serial":"AB-12/x","value":"4012345000016AB-12/x"},
+    {"origin":"derived","key":"GDTI","data":"401234500001","check":"6","serial":"DOC-2026-0000001A","value":"4012345000016DOC-2026-0000001A"},
+    {"origin":"derived","key":"GCN","data":"401234500001","check":"6","serial":"000000000001","value":"4012345000016000000000001"},
+    {"origin":"spec","reference":"Figure 7-15","key":"GMN","data":"1987654Ad4X4bL5ttr2310c","check":"2K","value":"1987654Ad4X4bL5ttr2310c2K"},
+    {"origin":"derived","key":"HIDRI","data":"9524000LENS-A","check":"Q7","value":"9524000LENS-AQ7"}
   ]
 }
