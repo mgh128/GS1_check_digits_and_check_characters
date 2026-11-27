@@ -20,12 +20,16 @@
     "README.md"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test js/*.test.js wasm/*.test.js",
     "build:wasm": "cargo build --manifest-path wasm/Cargo.toml --release --target wasm32-unknown-unknown && cp wasm/target/wasm32-unknown-unknown/release/gs1_check.wasm wasm/gs1-check.wasm",
     "test:rust": "cargo test --manifest-path wasm/Cargo.toml",
-    "serve": "python3 -m http.server 8080"
+    "serve": "python3 -m http.server 8080",
+    "app:install": "npm --prefix app ci",
+    "app:dev": "npm --prefix app run dev",
+    "app:test": "npm --prefix app test",
+    "app:build": "npm --prefix app run build"
   }
 }

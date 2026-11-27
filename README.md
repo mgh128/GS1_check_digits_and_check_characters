@@ -21,7 +21,7 @@ checked against Release 26.0 (ratified January 2026).
 | Plain JavaScript ES module (`js/`) | Done |
 | Presets for individual GS1 keys (`js/gs1-keys.js`) | Done |
 | WebAssembly module (Rust) with demo page (`wasm/`) | Done |
-| Vue 3 web app with interactive explanations | Planned |
+| Vue 3 web app with interactive explanations (`app/`) | Done |
 
 ## JavaScript module
 
@@ -207,6 +207,37 @@ npm run build:wasm   # rebuild wasm/gs1-check.wasm
 The crate in `wasm/` also works as an ordinary Rust library with no
 dependencies.
 
+## Web app
+
+`app/` is a Vue 3 single-page app, written with the Options API, that puts
+all of the above behind one form.
+
+- Choose one of the four section 7.9 calculations or a GS1 key, then
+  calculate a check digit or pair, or verify a complete value.
+- Switch between the JavaScript module and the WebAssembly module, or run
+  both and compare. The WebAssembly module is fetched only when first chosen.
+- Open "Explain this calculation" for a live, step-by-step version of the
+  worked examples in section 7.9: the multiplier grid of Table 7-9, the
+  weighting factor lookups of Tables 7-10 to 7-17, and the value, prime
+  weight and product grid of Figure 7-15, all redrawn as you type.
+- Everything runs in the browser. There are no network requests after the
+  page has loaded, no cookies and no analytics.
+
+```sh
+npm run app:install   # once
+npm run app:dev       # development server
+npm run app:test      # component and logic tests
+npm run app:build     # static files in app/dist
+```
+
+The build in `app/dist` uses relative URLs only, so it can be served from any
+path. `gs1-check.wasm` should be served as `application/wasm`; the app still
+works if it is not. The page links `/styles/base.css` so that it picks up the
+ref.gs1.org styling when hosted there, and its own stylesheet uses the same
+colours everywhere else.
+
+All interface text lives in `app/src/messages.js`.
+
 ## Test vectors
 
 `vectors/test-vectors.json` is the single source of truth that every
@@ -218,7 +249,7 @@ cases.
 
 ## Running the tests
 
-Requires Node 18 or later. There is nothing to install.
+Requires Node 20 or later. There is nothing to install.
 
 ```sh
 npm test
