@@ -11,6 +11,8 @@ export const messages = {
     'Calculate or verify a GS1 check digit or check character pair, exactly as defined in section 7.9 of the GS1 General Specifications. Everything runs in your browser; nothing you type leaves this page.',
   specUrl: 'https://ref.gs1.org/standards/genspecs/',
   specLink: 'GS1 General Specifications',
+  developerGuide: 'Developer guide',
+  developerGuideUrl: 'developer-guide/index.html',
 
   presetLabel: 'What do you want to check?',
   groupCalculations: 'Section 7.9 calculations',

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GS1 check digit and check character tools: developer guide</title>
+<meta name="description" content="Developer handover and architecture guide for the GS1 check digit and check character tools: the JavaScript engine, key presets, Rust WebAssembly module and Vue 3 calculator that implement section 7.9 of the GS1 General Specifications Release 26.0 (standard check digit, price/weight check digits, GMN and HIDRI check character pair), with live playgrounds, test vectors, a full methods index and maintenance procedures.">
+<meta name="theme-color" content="#002c6c">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22GS1%20check%20digit%20tools%3A%20developer%20guide%22%2C%22short_name%22%3A%22Check%20digit%20guide%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%23002c6c%22%7D">
+<style>
+/*__STYLES__*/
+</style>
+</head>
+<body>
+<noscript>
+  <div class="noscript-banner">This developer guide is interactive and needs JavaScript. JavaScript is switched off in this browser, or a network policy is blocking it. Enable it for this page to read the guide.</div>
+</noscript>
+<div id="vue-missing" class="noscript-banner" hidden>The file js/vue.global.prod.js did not load, so the guide cannot start. Check that the whole developer-guide folder was copied, including its js folder, and that it is served over HTTP.</div>
+<div id="guide-app" v-cloak>
+<!--__TEMPLATE__-->
+</div>
+<script src="js/vue.global.prod.js"></script>
+<script>
+/*__GUIDE_DATA__*/
+</script>
+<script>
+if (typeof Vue === 'undefined') {
+  document.getElementById('vue-missing').hidden = false;
+} else {
+/*__APP__*/
+}
+</script>
+</body>
+</html>
