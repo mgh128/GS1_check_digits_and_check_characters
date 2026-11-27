@@ -1,0 +1,18 @@
+[package]
+name = "gs1-check"
+version = "0.1.0"
+edition = "2021"
+description = "GS1 check digit and check character calculations, exactly as defined in section 7.9 of the GS1 General Specifications"
+license = "Apache-2.0"
+repository = "https://github.com/mgh128/GS1_check_digits_and_check_characters"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
