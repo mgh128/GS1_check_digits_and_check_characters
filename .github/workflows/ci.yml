@@ -20,3 +20,18 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+
+  test-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # rustup reads rust-toolchain.toml and installs the pinned toolchain and wasm target.
+      - run: rustup show
+      - run: npm run test:rust
+      - run: npm run build:wasm
+      - name: Committed gs1-check.wasm matches a fresh build
+        run: git diff --exit-code -- wasm/gs1-check.wasm
+      - run: npm test

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GS1 check digits in WebAssembly: demo</title>
+  <meta name="description" content="How to call the GS1 check digit and check character WebAssembly module from JavaScript">
+  <!-- Present on ref.gs1.org; elsewhere this request fails harmlessly and demo.css applies alone. -->
+  <link href="/styles/base.css" rel="stylesheet">
+  <link href="demo.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <div id="corporateHead">
+    <p id="headerTitle"><a href="/">ref.gs1.org</a></p>
+    <p id="strapline">The Global Language of Business</p>
+  </div>
+  <h1><span class="eyebrow">GS1 General Specifications, section 7.9</span>Check digits and check characters in WebAssembly</h1>
+</header>
+
+<main>
+  <p>This page shows how to call <code>gs1-check.wasm</code> from JavaScript. The module implements every calculation in section 7.9 of the
+  <a href="https://ref.gs1.org/standards/genspecs/">GS1 General Specifications</a>: the standard check digit (7.9.1), the weighting factors and check digits
+  for four-digit and five-digit price/weight fields (7.9.2 to 7.9.4), and the check character pair for alphanumeric keys (7.9.5).</p>
+  <p>The module is a few kilobytes, needs no imports and was built from Rust without a bindings generator, so everything that crosses the boundary
+  between JavaScript and WebAssembly is visible below.</p>
+
+  <p class="status" id="status" role="status">Loading the WebAssembly module…</p>
+
+  <h2>The idea in four steps</h2>
+  <p>WebAssembly functions take and return numbers only. To pass a string such as <code>37610425002123456</code>, JavaScript writes its characters as bytes
+  into the module's memory and tells the function how many bytes it wrote.</p>
+
+  <h3>1. Load the module</h3>
+<pre><code>const { instance } = await WebAssembly.instantiateStreaming(fetch('gs1-check.wasm'), {});
+const wasm = instance.exports;</code></pre>
+  <p>The second argument is the import object. It is empty because the module asks nothing of its host.
+  <code>instantiateStreaming</code> needs the server to send the file as <code>application/wasm</code>; if yours does not, fetch the bytes and use
+  <code>WebAssembly.instantiate(await response.arrayBuffer(), {})</code>.</p>
+
+  <h3>2. Write the input into the module's memory</h3>
+<pre><code>const text = '37610425002123456';
+const buffer = new Uint8Array(wasm.memory.buffer, wasm.input_ptr(), wasm.input_capacity());
+for (let i = 0; i &lt; text.length; i++) buffer[i] = text.charCodeAt(i);</code></pre>
+  <p><code>input_ptr()</code> returns the address of a fixed input buffer and <code>input_capacity()</code> its size in bytes. Every character that is valid
+  in these calculations is a single ASCII byte, so <code>charCodeAt</code> is all the encoding that is needed.</p>
+
+  <h3>3. Call the function with the length</h3>
+<pre><code>const result = wasm.check_digit(text.length);   // 9</code></pre>
+
+  <h3>4. Read the result, or the error</h3>
+  <p>A result of zero or more is the answer. A negative result is an error, encoded as <code>-(code + 8 × position)</code>:</p>
+<pre><code>if (result &lt; 0) {
+  const code = -result &amp; 7;        // 1 empty, 2 not numeric, 3 bad length, 4 invalid character
+  const position = -result &gt;&gt; 3;   // index of the first bad character, for codes 2 and 4
+}</code></pre>
+  <p><code>check_character_pair</code> returns two ASCII codes packed into one number, <code>first × 256 + second</code>:</p>
+<pre><code>const packed = wasm.check_character_pair(text.length);
+const pair = String.fromCharCode(packed &gt;&gt; 8, packed &amp; 255);   // for example '2K'</code></pre>
+
+  <h2>Try it by hand</h2>
+  <p>This form performs exactly the four steps above and shows what crosses the boundary.</p>
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label for="raw-function">Exported function</label>
+        <select id="raw-function">
+          <option value="check_digit" data-example="37610425002123456">check_digit (7.9.1)</option>
+          <option value="price_weight_check_digit_4" data-example="2875">price_weight_check_digit_4 (7.9.3)</option>
+          <option value="price_weight_check_digit_5" data-example="14685">price_weight_check_digit_5 (7.9.4)</option>
+          <option value="check_value" data-example="1987654Ad4X4bL5ttr2310c">check_value (7.9.5, steps 1 to 5)</option>
+          <option value="check_character_pair" data-example="1987654Ad4X4bL5ttr2310c">check_character_pair (7.9.5)</option>
+        </select>
+      </div>
+      <div>
+        <label for="raw-input">Input, without the check digit or pair</label>
+        <input type="text" id="raw-input" autocomplete="off" autocapitalize="off" spellcheck="false" value="37610425002123456">
+      </div>
+    </div>
+    <dl class="trace" aria-live="polite">
+      <dt>Bytes written</dt><dd class="mono" id="raw-bytes"></dd>
+      <dt>Call</dt><dd class="mono" id="raw-call"></dd>
+      <dt>Returned</dt><dd class="mono" id="raw-returned"></dd>
+      <dt>Meaning</dt><dd id="raw-meaning"></dd>
+    </dl>
+  </div>
+
+  <h2>The exported interface</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th scope="col">Export</th><th scope="col">Section</th><th scope="col">Returns</th></tr></thead>
+    <tbody>
+      <tr><td><code>memory</code></td><td></td><td>The module's linear memory</td></tr>
+      <tr><td><code>input_ptr()</code></td><td></td><td>Address of the input buffer</td></tr>
+      <tr><td><code>input_capacity()</code></td><td></td><td>Size of the input buffer in bytes</td></tr>
+      <tr><td><code>check_digit(len)</code></td><td>7.9.1</td><td>The check digit, 0 to 9</td></tr>
+      <tr><td><code>weighted_product(factor, digit)</code></td><td>7.9.2</td><td>The weighted product, 0 to 9. <code>factor</code> is 0 for 2-, 1 for 3, 2 for 5+, 3 for 5-. Returns -1 for invalid arguments</td></tr>
+      <tr><td><code>price_weight_check_digit_4(len)</code></td><td>7.9.3</td><td>The check digit, 0 to 9. <code>len</code> must be 4</td></tr>
+      <tr><td><code>price_weight_check_digit_5(len)</code></td><td>7.9.4</td><td>The check digit, 0 to 9. <code>len</code> must be 5</td></tr>
+      <tr><td><code>check_value(len)</code></td><td>7.9.5</td><td>The check value C<sub>k</sub>, 0 to 1020 (sum of weighted values modulo 1021)</td></tr>
+      <tr><td><code>check_character_pair(len)</code></td><td>7.9.5</td><td>The two check characters, packed as <code>first × 256 + second</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>The easy way: use the wrapper</h2>
+  <p><code>gs1-check-wasm.js</code> does the four steps for you and offers the same functions, with the same names and the same errors, as the plain
+  JavaScript module <code>gs1-check.js</code>. Swapping one for the other is a one-line change.</p>
+<pre><code>import * as gs1 from './gs1-check-wasm.js';
+
+await gs1.init();                                   // once
+
+gs1.checkDigit('37610425002123456');                // '9'
+gs1.verifyCheckDigit('376104250021234569');         // true
+gs1.priceWeightCheckDigit4('2875');                 // '9'
+gs1.priceWeightCheckDigit5('14685');                // '6'
+gs1.checkCharacterPair('1987654Ad4X4bL5ttr2310c');  // '2K'
+
+try {
+  gs1.checkDigit('12345A7');
+} catch (e) {
+  e.code;      // 'NOT_NUMERIC'
+  e.position;  // 5
+}</code></pre>
+
+  <h2>WebAssembly and JavaScript side by side</h2>
+  <p>Each row runs one test vector through the WebAssembly module and through the plain JavaScript module. Vectors marked “spec” are the worked examples
+  printed in section 7.9; the others were derived from the published tables to cover edge cases.</p>
+  <div class="table-scroll">
+  <table id="vectors">
+    <thead><tr><th scope="col">Calculation</th><th scope="col">Input</th><th scope="col">Origin</th><th scope="col">Expected</th><th scope="col">WebAssembly</th><th scope="col">JavaScript</th><th scope="col">Result</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+  <p id="vector-summary" role="status"></p>
+</main>
+
+<footer>
+  Checked against GS1 General Specifications Release 26.0, section 7.9. Source code under the Apache License 2.0.
+</footer>
+
+<script type="module" src="demo.js"></script>
+</body>
+</html>

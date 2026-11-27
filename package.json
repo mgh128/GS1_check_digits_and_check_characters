@@ -7,11 +7,14 @@
   "type": "module",
   "exports": {
     ".": "./js/gs1-check.js",
-    "./keys": "./js/gs1-keys.js"
+    "./keys": "./js/gs1-keys.js",
+    "./wasm": "./wasm/gs1-check-wasm.js"
   },
   "files": [
     "js/gs1-check.js",
     "js/gs1-keys.js",
+    "wasm/gs1-check-wasm.js",
+    "wasm/gs1-check.wasm",
     "vectors/test-vectors.json",
     "LICENSE",
     "README.md"
@@ -20,6 +23,9 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build:wasm": "cargo build --manifest-path wasm/Cargo.toml --release --target wasm32-unknown-unknown && cp wasm/target/wasm32-unknown-unknown/release/gs1_check.wasm wasm/gs1-check.wasm",
+    "test:rust": "cargo test --manifest-path wasm/Cargo.toml",
+    "serve": "python3 -m http.server 8080"
   }
 }

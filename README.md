@@ -20,7 +20,7 @@ checked against Release 26.0 (ratified January 2026).
 | Shared test vectors (`vectors/`) | Done |
 | Plain JavaScript ES module (`js/`) | Done |
 | Presets for individual GS1 keys (`js/gs1-keys.js`) | Done |
-| WebAssembly module (Rust) with demo page | Planned |
+| WebAssembly module (Rust) with demo page (`wasm/`) | Done |
 | Vue 3 web app with interactive explanations | Planned |
 
 ## JavaScript module
@@ -145,6 +145,68 @@ preset. The presets do not check GS1 Company Prefix validity or rules that
 depend on it, such as the non-numeric character that a HIDRI grouping
 reference must contain.
 
+## WebAssembly module
+
+`wasm/gs1-check.wasm` is the same set of calculations written in Rust and
+compiled to WebAssembly. It is under 6 KB, needs no imports and uses no
+bindings generator.
+
+The simplest way to use it is the wrapper `wasm/gs1-check-wasm.js`, which has
+the same function names and the same errors as `js/gs1-check.js`:
+
+```js
+import * as gs1 from './wasm/gs1-check-wasm.js';
+
+await gs1.init();                                   // once
+gs1.checkDigit('37610425002123456');                // '9'
+gs1.checkCharacterPair('1987654Ad4X4bL5ttr2310c');  // '2K'
+```
+
+`init()` fetches `gs1-check.wasm` from next to the wrapper. Pass a URL, a
+`Response` or the bytes to load it from somewhere else, for example
+`await gs1.init(fs.readFileSync('wasm/gs1-check.wasm'))` in Node.
+
+The wrapper offers the calculate and verify functions. The `explain...`
+traces exist only in the JavaScript module. Input is limited to the module's
+4096-byte buffer.
+
+### Calling the module directly
+
+| Export | Section | Returns |
+| --- | --- | --- |
+| `memory` | | The module's linear memory |
+| `input_ptr()` | | Address of the input buffer |
+| `input_capacity()` | | Size of the input buffer in bytes (4096) |
+| `check_digit(len)` | 7.9.1 | The check digit, 0 to 9 |
+| `weighted_product(factor, digit)` | 7.9.2 | The weighted product; `factor` is 0 for 2-, 1 for 3, 2 for 5+, 3 for 5-; -1 for invalid arguments |
+| `price_weight_check_digit_4(len)` | 7.9.3 | The check digit, 0 to 9 |
+| `price_weight_check_digit_5(len)` | 7.9.4 | The check digit, 0 to 9 |
+| `check_value(len)` | 7.9.5 | The check value Ck, 0 to 1020 |
+| `check_character_pair(len)` | 7.9.5 | The two check characters, packed as `first * 256 + second` |
+
+Write the input as ASCII bytes at `input_ptr()`, call a function with the
+number of bytes written, and read the result. A negative result is an error
+encoded as `-(code + 8 * position)`, where code is 1 empty, 2 not numeric,
+3 bad length, 4 invalid character.
+
+`wasm/demo/index.html` walks through these steps with live examples and runs
+the test vectors through both implementations. It has to be served over
+HTTP: run `npm run serve` in the repository root and open
+<http://localhost:8080/wasm/demo/>.
+
+### Building
+
+Requires Rust (the version pinned in `rust-toolchain.toml`, which also
+installs the `wasm32-unknown-unknown` target).
+
+```sh
+npm run test:rust    # Rust unit tests
+npm run build:wasm   # rebuild wasm/gs1-check.wasm
+```
+
+The crate in `wasm/` also works as an ordinary Rust library with no
+dependencies.
+
 ## Test vectors
 
 `vectors/test-vectors.json` is the single source of truth that every
@@ -161,6 +223,10 @@ Requires Node 18 or later. There is nothing to install.
 ```sh
 npm test
 ```
+
+This runs the JavaScript tests and the WebAssembly tests, which compare the
+two implementations on every four-digit and five-digit price/weight field and
+on tens of thousands of random valid and invalid inputs.
 
 ## Notes on the specification text
 
