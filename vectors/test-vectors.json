@@ -1,0 +1,40 @@
+{
+  "source": "GS1 General Specifications, Release 26.0 (ratified January 2026), section 7.9",
+  "note": "origin 'spec' entries are the worked examples printed in section 7.9. origin 'derived' entries are not in the specification; they were computed from the published tables to cover edge cases.",
+  "standardCheckDigit": [
+    { "origin": "spec", "reference": "Table 7-9", "input": "37610425002123456", "products": [9, 7, 18, 1, 0, 4, 6, 5, 0, 0, 6, 1, 6, 3, 12, 5, 18], "sum": 101, "nearestMultipleOfTen": 110, "checkDigit": "9", "result": "376104250021234569" },
+    { "origin": "derived", "input": "629104150021", "sum": 57, "nearestMultipleOfTen": 60, "checkDigit": "3", "result": "6291041500213" },
+    { "origin": "derived", "input": "0629104150021", "sum": 57, "nearestMultipleOfTen": 60, "checkDigit": "3", "result": "06291041500213" },
+    { "origin": "derived", "input": "03600029145", "sum": 58, "nearestMultipleOfTen": 60, "checkDigit": "2", "result": "036000291452" },
+    { "origin": "derived", "input": "1234567", "sum": 60, "nearestMultipleOfTen": 60, "checkDigit": "0", "result": "12345670" },
+    { "origin": "derived", "input": "0000000", "sum": 0, "nearestMultipleOfTen": 0, "checkDigit": "0", "result": "00000000" },
+    { "origin": "derived", "input": "1234567890123456", "sum": 130, "nearestMultipleOfTen": 130, "checkDigit": "0", "result": "12345678901234560" }
+  ],
+  "weightedProducts": {
+    "reference": "Tables 7-10 to 7-13",
+    "2-": [0, 2, 4, 6, 8, 9, 1, 3, 5, 7],
+    "3": [0, 3, 6, 9, 2, 5, 8, 1, 4, 7],
+    "5+": [0, 5, 1, 6, 2, 7, 3, 8, 4, 9],
+    "5-": [0, 5, 9, 4, 8, 3, 7, 2, 6, 1]
+  },
+  "priceWeightCheckDigit4": [
+    { "origin": "spec", "reference": "Table 7-15", "input": "2875", "weightedProducts": [4, 5, 1, 3], "sum": 13, "sumTimesThree": 39, "checkDigit": "9" },
+    { "origin": "derived", "input": "0000", "weightedProducts": [0, 0, 0, 0], "sum": 0, "sumTimesThree": 0, "checkDigit": "0" },
+    { "origin": "derived", "input": "9999", "weightedProducts": [7, 7, 7, 1], "sum": 22, "sumTimesThree": 66, "checkDigit": "6" },
+    { "origin": "derived", "input": "1234", "weightedProducts": [2, 4, 9, 8], "sum": 23, "sumTimesThree": 69, "checkDigit": "9" },
+    { "origin": "derived", "input": "0001", "weightedProducts": [0, 0, 0, 5], "sum": 5, "sumTimesThree": 15, "checkDigit": "5" }
+  ],
+  "priceWeightCheckDigit5": [
+    { "origin": "spec", "reference": "Table 7-17", "input": "14685", "weightedProducts": [5, 8, 7, 4, 9], "sum": 33, "nearestMultipleOfTen": 40, "difference": 7, "checkDigit": "6" },
+    { "origin": "derived", "input": "00000", "weightedProducts": [0, 0, 0, 0, 0], "sum": 0, "nearestMultipleOfTen": 0, "difference": 0, "checkDigit": "0" },
+    { "origin": "derived", "input": "12345", "weightedProducts": [5, 4, 4, 2, 9], "sum": 24, "nearestMultipleOfTen": 30, "difference": 6, "checkDigit": "8" },
+    { "origin": "derived", "input": "99999", "weightedProducts": [9, 7, 1, 9, 7], "sum": 33, "nearestMultipleOfTen": 40, "difference": 7, "checkDigit": "6" },
+    { "origin": "derived", "input": "00001", "weightedProducts": [0, 0, 0, 0, 2], "sum": 2, "nearestMultipleOfTen": 10, "difference": 8, "checkDigit": "4" }
+  ],
+  "checkCharacterPair": [
+    { "origin": "spec", "reference": "Figure 7-15", "input": "1987654Ad4X4bL5ttr2310c", "values": [14, 22, 21, 20, 19, 18, 17, 29, 59, 17, 52, 17, 57, 40, 18, 75, 75, 73, 15, 16, 14, 13, 58], "weights": [83, 79, 73, 71, 67, 61, 59, 53, 47, 43, 41, 37, 31, 29, 23, 19, 17, 13, 11, 7, 5, 3, 2], "products": [1162, 1738, 1533, 1420, 1273, 1098, 1003, 1537, 2773, 731, 2132, 629, 1767, 1160, 414, 1425, 1275, 949, 165, 112, 70, 39, 116], "sum": 24521, "checkValue": 17, "c1": 0, "c2": 17, "checkCharacters": "2K", "result": "1987654Ad4X4bL5ttr2310c2K" },
+    { "origin": "derived", "input": "A", "sum": 58, "checkValue": 58, "c1": 1, "c2": 26, "checkCharacters": "3U", "result": "A3U" },
+    { "origin": "derived", "input": "!", "sum": 0, "checkValue": 0, "c1": 0, "c2": 0, "checkCharacters": "22", "result": "!22" },
+    { "origin": "derived", "input": "zzzzzzzzzzzzzzzzzzzzzzz", "sum": 70794, "checkValue": 345, "c1": 10, "c2": 25, "checkCharacters": "CT", "result": "zzzzzzzzzzzzzzzzzzzzzzzCT" }
+  ]
+}

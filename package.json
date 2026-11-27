@@ -1,0 +1,23 @@
+{
+  "name": "gs1-check",
+  "version": "0.1.0",
+  "description": "GS1 check digit and check character calculations, exactly as defined in section 7.9 of the GS1 General Specifications",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./js/gs1-check.js"
+  },
+  "files": [
+    "js/gs1-check.js",
+    "vectors/test-vectors.json",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
