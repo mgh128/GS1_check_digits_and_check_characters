@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GTIN-13 check</title>
+</head>
+<body>
+  <label for="gtin">GTIN-13</label>
+  <input id="gtin" inputmode="numeric" autocomplete="off">
+  <output id="result"></output>
+
+  <script type="module">
+    import { Gs1CheckError } from '../../js/gs1-check.js';
+    import { verifyKey } from '../../js/gs1-keys.js';
+
+    const input = document.getElementById('gtin');
+    const result = document.getElementById('result');
+
+    input.addEventListener('input', () => {
+      if (input.value === '') { result.textContent = ''; return; }
+      try {
+        result.textContent = verifyKey('GTIN-13', input.value) ? 'Valid' : 'Check digit is wrong';
+      } catch (e) {
+        if (!(e instanceof Gs1CheckError)) throw e;
+        // Switch on e.code for your own wording; e.position is zero-based or null.
+        result.textContent = e.code === 'NOT_NUMERIC'
+          ? `Character ${e.position + 1} is not a digit`
+          : 'A GTIN-13 has 13 digits';
+      }
+    });
+  </script>
+</body>
+</html>

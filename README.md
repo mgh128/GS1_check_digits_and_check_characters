@@ -22,6 +22,7 @@ checked against Release 26.0 (ratified January 2026).
 | Presets for individual GS1 keys (`js/gs1-keys.js`) | Done |
 | WebAssembly module (Rust) with demo page (`wasm/`) | Done |
 | Vue 3 web app with interactive explanations (`app/`) | Done |
+| Developer guide (`app/public/developer-guide/`, sources in `guide/`) | Done |
 
 ## JavaScript module
 
@@ -238,6 +239,33 @@ colours everywhere else.
 
 All interface text lives in `app/src/messages.js`.
 
+## Developer guide
+
+`app/public/developer-guide/index.html` is a self-contained developer handover
+guide: purpose and standards, file inventory, integration recipes, data
+contracts, a live playground that runs both implementations with a
+step-by-step trace, an in-browser test vector runner, an index of every
+function with its source, the calculator's reactive state, and maintenance
+procedures. It is one HTML file with a vendored copy of Vue and copies of the
+engine files beside it, makes no requests to other hosts, and works offline
+after the first visit.
+
+The calculator links to it, and `npm run app:build` places it in
+`app/dist/developer-guide/`. To read it without building anything, run
+`npm run serve` and open
+<http://localhost:8080/app/public/developer-guide/>.
+
+The guide is generated. Its sources are in `guide/src/`, and its recipes are
+runnable files in `guide/recipes/`. After changing those, or any engine file,
+run:
+
+```sh
+npm run guide:build
+```
+
+`npm test` fails if the committed guide is out of date, and audits it for
+template errors, colour contrast, third-party hosts and personal identifiers.
+
 ## Test vectors
 
 `vectors/test-vectors.json` is the single source of truth that every
@@ -257,7 +285,8 @@ npm test
 
 This runs the JavaScript tests and the WebAssembly tests, which compare the
 two implementations on every four-digit and five-digit price/weight field and
-on tens of thousands of random valid and invalid inputs.
+on tens of thousands of random valid and invalid inputs, followed by the
+developer guide's recipes and audits.
 
 ## Notes on the specification text
 

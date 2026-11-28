@@ -1,0 +1,872 @@
+<header class="dev-header">
+  <button type="button" class="header-btn menu-btn" :aria-expanded="sidebarOpen ? 'true' : 'false'" aria-controls="sidebar" @click="sidebarOpen = !sidebarOpen">Menu</button>
+  <div class="brand">
+    <strong>GS1 check digit and check character tools</strong>
+    <span>Developer guide &middot; GS1 General Specifications Release {{ release }}, section 7.9</span>
+  </div>
+  <a class="header-btn" href="../" target="_blank" rel="noopener noreferrer">Live tool</a>
+  <a class="header-btn optional" href="https://ref.gs1.org/standards/genspecs/" target="_blank" rel="noopener noreferrer">GS1 General Specifications</a>
+</header>
+
+<nav id="sidebar" class="sidebar" :class="{ open: sidebarOpen }" role="navigation" aria-label="Table of contents">
+  <div class="sidebar-links">
+    <a class="btn-ghost" href="../" target="_blank" rel="noopener noreferrer">Open the live tool</a>
+  </div>
+  <div class="search-box" role="search">
+    <input ref="searchBox" type="search" role="searchbox" v-model="search" autocomplete="off" placeholder="Search the guide" aria-label="Search the guide">
+    <button v-if="search" type="button" class="btn-ghost" @click="clearSearch">Clear</button>
+  </div>
+  <p class="hint">Press / to search, Esc to clear.</p>
+  <div class="search-results" role="region" aria-live="polite" aria-label="Search results">
+    <p v-if="search && !searchResults.length" class="hint">Nothing matches.</p>
+    <button v-for="(r, i) in searchResults" :key="i" type="button" class="search-result" @click="openResult(r)">
+      <span class="badge">{{ r.badge }}</span><span v-html="highlight(r.title)"></span>
+      <small v-html="highlight(r.text)"></small>
+    </button>
+  </div>
+  <div v-for="g in nav" :key="g.group">
+    <p class="nav-group">{{ g.group }}</p>
+    <ul>
+      <li v-for="item in g.items" :key="item.id">
+        <a class="nav-link" :class="{ active: activeSection === item.id }" :href="'#' + item.id" :aria-current="activeSection === item.id ? 'true' : null" @click.prevent="go(item.id)">{{ item.title }}</a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content-container">
+
+  <div v-if="engineState === 'error'" class="callout warning" role="alert">
+    <strong class="title">The engine did not load, so the playgrounds and the test runner are switched off</strong>
+    <p>{{ engineError }} The usual cause is opening this file straight from disk: browsers load ES modules only over HTTP. Run <code>npm run serve</code> in the project root and open <code>{{ cheat.serveUrl }}</code>. Everything that is not interactive still works below.</p>
+  </div>
+  <div v-if="engineState === 'ready' && wasmState === 'error'" class="callout warning" role="alert">
+    <strong class="title">The WebAssembly module did not load</strong>
+    <p>{{ wasmError }} The JavaScript engine is running, so every playground works; only the WebAssembly comparisons are missing.</p>
+  </div>
+
+  <!-- ============================== Start here ============================== -->
+  <div class="category-banner">Start here</div>
+
+  <section id="quick-reference" class="card tint">
+    <button type="button" class="quick-header" :aria-expanded="quickOpen ? 'true' : 'false'" aria-controls="quick-body" @click="quickOpen = !quickOpen">
+      <h2>Quick reference</h2>
+      <span class="tag">{{ quickOpen ? 'Hide' : 'Show' }}</span>
+    </button>
+    <div id="quick-body" class="quick-body" v-show="quickOpen">
+      <div class="quick-grid">
+        <div>
+          <h4>Serve locally</h4>
+          <div class="cmd"><pre>{{ cheat.serve }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.serve, 'serve')">{{ copiedKey === 'serve' ? 'Copied' : 'Copy' }}</button></div>
+          <p>Then open <code>{{ cheat.serveUrl }}</code>. ES modules and WebAssembly do not load from <code>file:</code> URLs.</p>
+          <h4>Test and build</h4>
+          <div class="cmd"><pre>{{ cheat.test }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.test, 'test')">{{ copiedKey === 'test' ? 'Copied' : 'Copy' }}</button></div>
+          <div class="cmd"><pre>{{ cheat.appBuild }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.appBuild, 'appBuild')">{{ copiedKey === 'appBuild' ? 'Copied' : 'Copy' }}</button></div>
+          <div class="cmd"><pre>{{ cheat.guideBuild }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.guideBuild, 'guideBuild')">{{ copiedKey === 'guideBuild' ? 'Copied' : 'Copy' }}</button></div>
+          <div class="cmd"><pre>{{ cheat.wasmBuild }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.wasmBuild, 'wasmBuild')">{{ copiedKey === 'wasmBuild' ? 'Copied' : 'Copy' }}</button></div>
+        </div>
+        <div>
+          <h4>API one-liners</h4>
+          <div class="cmd"><pre>{{ cheat.importEngine }}
+{{ cheat.callDigit }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.importEngine + '\n' + cheat.callDigit, 'engine')">{{ copiedKey === 'engine' ? 'Copied' : 'Copy' }}</button></div>
+          <div class="cmd"><pre>{{ cheat.importKeys }}
+{{ cheat.callKey }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.importKeys + '\n' + cheat.callKey, 'keys')">{{ copiedKey === 'keys' ? 'Copied' : 'Copy' }}</button></div>
+          <div class="cmd"><pre>{{ cheat.callWasm }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.callWasm, 'wasm')">{{ copiedKey === 'wasm' ? 'Copied' : 'Copy' }}</button></div>
+          <h4>Core patterns</h4>
+          <ul>
+            <li v-for="p in patterns.slice(0, 3)" :key="p.name"><code>{{ p.source }}</code> {{ p.name }}</li>
+          </ul>
+          <p><a href="#regex-table" @click.prevent="go('regex-table')">All patterns and character sets</a></p>
+        </div>
+      </div>
+      <h4>Limits and defaults</h4>
+      <div class="data-table-wrapper tall">
+        <table class="data-table">
+          <thead><tr><th>Parameter</th><th>Value</th><th>Note</th></tr></thead>
+          <tbody><tr v-for="l in limits" :key="l.name"><td>{{ l.name }}</td><td class="mono">{{ l.value }}</td><td>{{ l.note }}</td></tr></tbody>
+        </table>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn-load-pg" @click="go('live-playground')">Live playground</button>
+        <button type="button" class="btn-load-pg" @click="go('table-artifacts-inspector')">Table inspector</button>
+        <button type="button" class="btn-load-pg" @click="go('test-vectors')">Test vectors</button>
+        <button type="button" class="btn-load-pg" @click="go('methods-index')">Methods index</button>
+        <button type="button" class="btn-load-pg" @click="go('troubleshooting-matrix')">Troubleshooting</button>
+        <button type="button" class="btn-ghost" @click="copyAllCommands">{{ copiedKey === 'all' ? 'Copied' : 'Copy all reference commands' }}</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== 1 ============================== -->
+  <div class="category-banner">1. Purpose and standards</div>
+
+  <section id="purpose" class="doc-section">
+    <h2>What the tool does</h2>
+    <p>The tool calculates and verifies the check digits and check characters defined in section 7.9 of the GS1 General Specifications, and nothing else. It is delivered in three forms that give identical results:</p>
+    <ul>
+      <li><strong>A JavaScript engine</strong>, <code>js/gs1-check.js</code>: one ES module with no dependencies. <code>js/gs1-keys.js</code> adds the structure of each GS1 identification key that carries a check.</li>
+      <li><strong>A WebAssembly module</strong>, <code>wasm/gs1-check.wasm</code>, compiled from Rust, with a JavaScript wrapper that has the same function names and errors as the engine.</li>
+      <li><strong>A calculator</strong>, <code>app/</code>: a Vue 3 Options API page that runs either implementation, or both side by side, and explains each result step by step in the layout of the worked examples in section 7.9.</li>
+    </ul>
+    <p>All of it runs in the browser. Nothing a user types is sent anywhere, and there is no server-side code.</p>
+    <div class="callout">
+      <strong class="title">What a correct check does and does not show</strong>
+      <p>A correct check shows that a value has probably not been mistyped or misread. It does not show that the key has been allocated, that its GS1 Company Prefix is valid, or that it identifies anything. The tool makes no such claim and performs no lookups.</p>
+    </div>
+  </section>
+
+  <section id="standards" class="doc-section">
+    <h2>Standards enforced</h2>
+    <p>One normative source: the <a href="https://ref.gs1.org/standards/genspecs/" target="_blank" rel="noopener noreferrer">GS1 General Specifications</a>, Release {{ release }}, ratified January 2026. The code was checked against that release; <code>GENSPECS_RELEASE</code> in the engine records it.</p>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th>Clause</th><th>Subject</th><th>Tables and figures</th><th>Implemented by</th></tr></thead>
+        <tbody>
+          <tr><td>7.9.1</td><td>Standard check digit for fixed-length numeric GS1 data structures</td><td>Table 7-8 (lengths), Table 7-9 (worked example)</td><td><code>checkDigit</code>, <code>verifyCheckDigit</code>, <code>explainCheckDigit</code></td></tr>
+          <tr><td>7.9.2</td><td>Weighting factors 2-, 3, 5+ and 5- for price/weight fields</td><td>Tables 7-10 to 7-13</td><td><code>WEIGHTED_PRODUCTS</code>, <code>weightedProduct</code></td></tr>
+          <tr><td>7.9.3</td><td>Check digit of the four-digit price/weight field</td><td>Table 7-14 (factors), Table 7-15 (worked example)</td><td><code>priceWeightCheckDigit4</code></td></tr>
+          <tr><td>7.9.4</td><td>Check digit of the five-digit price/weight field</td><td>Table 7-16 (factors), Table 7-17 (worked example)</td><td><code>priceWeightCheckDigit5</code></td></tr>
+          <tr><td>7.9.5</td><td>Check character pair for alphanumeric keys</td><td>Table 7-18 (assigned values), Table 7-19 (check characters), Figure 7-15 (worked example)</td><td><code>checkCharacterPair</code>, <code>verifyCheckCharacterPair</code></td></tr>
+          <tr><td>3.3.1, 3.3.2, 3.5.11, 3.5.13, 3.7.3, 3.7.9, 3.9.3, 3.9.13, 3.9.14, 3.9.15</td><td>Element string definitions of SSCC, GTIN, GDTI, GCN, GSIN, GLN, GRAI, GMN, HIDRI and GSRN</td><td>The format table of each clause</td><td><code>GS1_KEYS</code> in <code>js/gs1-keys.js</code></td></tr>
+          <tr><td>2.1</td><td>Naming of the price verifier digit and measure verifier digit</td><td></td><td>The note under price/weight results in the calculator</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The project keeps a list of places where the wording of section 7.9 is loose, in <code>docs/errata-section-7.9.md</code>. None of them changes a result.</p>
+  </section>
+
+  <!-- ============================== 2 ============================== -->
+  <div class="category-banner">2. Stack, files and integration</div>
+
+  <section id="bom" class="doc-section">
+    <h2>Bill of materials</h2>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th>Part</th><th>Component</th><th>Version</th><th>Used at</th><th>Why it is here</th></tr></thead>
+        <tbody>
+          <tr><td>Engine</td><td>None</td><td></td><td>Run time</td><td><code>js/gs1-check.js</code> and <code>js/gs1-keys.js</code> import nothing, so they can be copied into any project as they are.</td></tr>
+          <tr><td>WebAssembly module</td><td>Rust toolchain, target <code>wasm32-unknown-unknown</code></td><td>{{ versions.rust }}</td><td>Build</td><td>Pinned in <code>rust-toolchain.toml</code> so that a rebuild reproduces the committed <code>gs1-check.wasm</code> byte for byte. The crate has no dependencies and uses no bindings generator.</td></tr>
+          <tr><td>Calculator</td><td>Vue</td><td>{{ versions.vue }}</td><td>Run time (bundled)</td><td>Options API components; the only run-time dependency of the calculator.</td></tr>
+          <tr><td>Calculator</td><td>Vite, @vitejs/plugin-vue</td><td>{{ versions.vite }}, {{ versions.pluginVue }}</td><td>Build</td><td>Compiles the single-file components. <code>base: './'</code> makes the build work from any folder.</td></tr>
+          <tr><td>Calculator</td><td>Vitest, @vue/test-utils, happy-dom</td><td>{{ versions.vitest }}, {{ versions.testUtils }}, {{ versions.happyDom }}</td><td>Test</td><td>Logic and component tests in <code>app/tests/</code>.</td></tr>
+          <tr><td>Engine and module tests</td><td>Node built-in test runner</td><td>Node {{ versions.node }}</td><td>Test</td><td><code>npm test</code> needs nothing installed.</td></tr>
+          <tr><td>This guide</td><td>Vue global build, <code>js/vue.global.prod.js</code></td><td>{{ versions.vue }}</td><td>Run time (vendored)</td><td>Loaded with a plain script element; no build step and no network request outside this folder.</td></tr>
+          <tr><td>This guide</td><td>Service worker, <code>sw.js</code></td><td>Cache name derived from the file contents</td><td>Run time</td><td>Caches the guide, the vendored Vue build and the engine copies for offline use.</td></tr>
+          <tr><td>Fonts</td><td>None bundled</td><td></td><td>Run time</td><td>On ref.gs1.org the site stylesheet <code>/styles/base.css</code> supplies the GS1 typeface. Elsewhere the pages fall back to Verdana.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="project-tree" class="doc-section">
+    <h2>Project tree</h2>
+    <p>Sizes and line counts were measured when this guide was built.</p>
+    <pre>{{ treeText }}</pre>
+    <div class="data-table-wrapper">
+      <table class="data-table">
+        <thead><tr><th>File</th><th>Role</th><th>Runs in</th></tr></thead>
+        <tbody><tr v-for="f in inventory" :key="f.path"><td class="mono">{{ f.path }}</td><td>{{ f.role }}</td><td>{{ f.context }}</td></tr></tbody>
+      </table>
+    </div>
+    <p>The developer guide folder holds copies of four of these files (<code>js/gs1-check.js</code>, <code>js/gs1-keys.js</code>, <code>wasm/gs1-check-wasm.js</code>, <code>wasm/gs1-check.wasm</code>) so that the playgrounds run the real engine and the folder works on its own. <code>guide/build.mjs</code> makes the copies, and the continuous integration run fails if they differ from the originals.</p>
+  </section>
+
+  <section id="data-artifacts" class="doc-section">
+    <h2>Normative data artifacts</h2>
+    <p>No data files are fetched at run time. Every table from the specification is a frozen constant in the engine, repeated in the Rust source and cross-checked by the differential tests.</p>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th>Artifact</th><th>Specification</th><th>JavaScript constant</th><th>Rust constant</th><th>Structure and role</th></tr></thead>
+        <tbody>
+          <tr><td>Weighted products</td><td>7.9.2, Tables 7-10 to 7-13</td><td><code>WEIGHTED_PRODUCTS</code></td><td><code>WEIGHT_2_MINUS</code>, <code>WEIGHT_3</code>, <code>WEIGHT_5_PLUS</code>, <code>WEIGHT_5_MINUS</code></td><td>Four arrays of ten numbers, indexed by digit. Lookup only; the calculation rules are not re-derived at run time.</td></tr>
+          <tr><td>Assigned factors, four-digit field</td><td>7.9.3, Table 7-14</td><td><code>PRICE_WEIGHT_FACTORS_4</code></td><td><code>PRICE_WEIGHT_FACTORS_4</code></td><td>Factor name for each of positions 1 to 4.</td></tr>
+          <tr><td>Assigned factors, five-digit field</td><td>7.9.4, Table 7-16</td><td><code>PRICE_WEIGHT_FACTORS_5</code></td><td><code>PRICE_WEIGHT_FACTORS_5</code></td><td>Factor name for each of positions 1 to 5.</td></tr>
+          <tr><td>GS1 AI encodable character set</td><td>7.9.5, Table 7-18</td><td><code>AI_ENCODABLE_CHARACTERS</code></td><td><code>AI_ENCODABLE_CHARACTERS</code></td><td>One string of 82 characters. The index of a character is its assigned value.</td></tr>
+          <tr><td>Check characters</td><td>7.9.5, Table 7-19</td><td><code>CHECK_CHARACTERS</code></td><td><code>CHECK_CHARACTERS</code></td><td>One string of 32 characters. The index is the value of C1 or C2.</td></tr>
+          <tr><td>Prime weights</td><td>7.9.5</td><td><code>PRIME_WEIGHTS</code></td><td><code>PRIME_WEIGHTS</code></td><td>The first 23 primes, 2 to 83, indexed from the rightmost data character.</td></tr>
+          <tr><td>Fixed lengths</td><td>7.9.1, Table 7-8</td><td><code>CHECK_DIGIT_FORMATS</code></td><td>Not in the module; the wrapper checks lengths</td><td>Format name to number of data digits.</td></tr>
+          <tr><td>Key definitions</td><td>Section 3</td><td><code>GS1_KEYS</code></td><td>Not in the module</td><td>See <a href="#key-anatomy" @click.prevent="go('key-anatomy')">Key definition anatomy</a>.</td></tr>
+          <tr><td>Test vectors</td><td>Worked examples of 7.9, plus derived cases</td><td><code>vectors/test-vectors.json</code></td><td>Unit tests repeat the worked examples</td><td>The one file every implementation is tested against.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="table-artifacts-inspector">Table inspector</h3>
+    <p>Every table the code uses, as it stands in this build. Search matches any column.</p>
+    <div class="playground">
+      <div class="field-row">
+        <div class="field"><label for="inspector-table">Table</label>
+          <select id="inspector-table" v-model="inspectorTable"><option v-for="t in inspectorTables" :key="t.id" :value="t.id">{{ t.label }}</option></select>
+        </div>
+        <div class="field grow"><label for="inspector-filter">Filter</label>
+          <input id="inspector-filter" type="search" v-model="inspectorFilter" autocomplete="off" placeholder="Type to filter rows">
+        </div>
+        <span class="count" role="status">{{ inspectorMatches.length }} of {{ inspectorCurrent.rows.length }} rows match</span>
+      </div>
+      <p v-if="inspectorMatches.length > inspectorLimit" class="truncation">Showing the first {{ inspectorLimit }} of {{ inspectorMatches.length }} matching rows. Refine the filter to see the rest.</p>
+      <div class="data-table-wrapper">
+        <table class="data-table wide">
+          <thead><tr><th v-for="c in inspectorCurrent.columns" :key="c">{{ c }}</th></tr></thead>
+          <tbody><tr v-for="(row, i) in inspectorVisible" :key="i"><td v-for="(cell, j) in row" :key="j" class="mono">{{ cell }}</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="integration-recipes" class="doc-section">
+    <h2>Integration recipes</h2>
+    <p>Each recipe is a file in <code>guide/recipes/</code>. The Node recipes are run by the test suite, so what you copy here has been executed. Paths are shown relative to the project root; change them to wherever you put the files.</p>
+    <div class="pills recipe-tabs" role="tablist" aria-label="Integration recipes" @keydown="onRecipeKey">
+      <button v-for="t in recipeTabs" :key="t.id" type="button" class="pill" role="tab" :id="'recipe-tab-' + t.id" :aria-selected="activeRecipe === t.id ? 'true' : 'false'" :aria-controls="'recipe-panel-' + t.id" :tabindex="activeRecipe === t.id ? 0 : -1" @click="activeRecipe = t.id">{{ t.label }}</button>
+    </div>
+    <div v-for="t in recipeTabs" :key="t.id" v-show="activeRecipe === t.id" role="tabpanel" :id="'recipe-panel-' + t.id" :aria-labelledby="'recipe-tab-' + t.id" tabindex="0">
+      <div class="code-block">
+        <div class="code-bar"><span>{{ t.file }}</span><button type="button" class="copy-on-dark" @click="copyOutput(recipes[t.file], t.id)">{{ copiedKey === t.id ? 'Copied' : 'Copy recipe' }}</button></div>
+        <pre>{{ recipes[t.file] }}</pre>
+      </div>
+    </div>
+    <div class="callout">
+      <strong class="title">ES modules only</strong>
+      <p>The engine is published as ES modules. In a browser use <code>type="module"</code>; in Node use <code>import</code> from an <code>.mjs</code> file or a package with <code>"type": "module"</code>. From CommonJS use <code>await import('./js/gs1-check.js')</code>. There is no global-variable build.</p>
+    </div>
+  </section>
+
+  <section id="headless-batch" class="doc-section">
+    <h2>Headless and batch use</h2>
+    <p>The engine has no connection to the calculator, to Vue or to the DOM. It is a set of pure functions over short strings: no instance to create, no initialisation, no state between calls.</p>
+    <h3>Minimal file footprint</h3>
+    <div class="data-table-wrapper tall">
+      <table class="data-table">
+        <thead><tr><th>File</th><th>Category</th><th>When you need it</th></tr></thead>
+        <tbody><tr v-for="f in footprint" :key="f.file"><td class="mono">{{ f.file }}</td><td><span class="tag">{{ f.category }}</span></td><td>{{ f.when }}</td></tr></tbody>
+      </table>
+    </div>
+    <p>The engine alone is {{ footprintBytes.engine }} KB of unminified source. With the key presets it is {{ footprintBytes.withKeys }} KB, and with the WebAssembly module and its wrapper as well, {{ footprintBytes.all }} KB.</p>
+    <h3>Practice for batch runs</h3>
+    <ul>
+      <li><strong>No set-up for the engine.</strong> Import it once and call it. There is nothing to reuse or pool.</li>
+      <li><strong>One <code>init()</code> for the WebAssembly wrapper.</strong> Await it once at start-up. Later calls return immediately.</li>
+      <li><strong>One WebAssembly instance for each thread.</strong> The module has a single input buffer, so an instance must not be shared between threads. Instances are cheap.</li>
+      <li><strong>One <code>try</code>/<code>catch</code> for each item.</strong> A malformed value throws <code>Gs1CheckError</code>; a wrong check returns <code>false</code>. Catch inside the loop so that one bad value does not end the batch, and rethrow anything that is not a <code>Gs1CheckError</code>.</li>
+      <li><strong>Keep identifiers as strings</strong> from the file or database to the call. A column read as a number has already lost its leading zeros.</li>
+    </ul>
+    <h3>Runnable batch script</h3>
+    <div class="code-block">
+      <div class="code-bar"><span>batch_check.mjs</span><button type="button" class="copy-on-dark" @click="copyOutput(recipes['batch_check.mjs'], 'batch')">{{ copiedKey === 'batch' ? 'Copied' : 'Copy script' }}</button></div>
+      <pre>{{ recipes['batch_check.mjs'] }}</pre>
+    </div>
+    <p>On the machine that built this guide the last line printed about 3.9 million GTIN-13 verifications a second in Node 22, single-threaded. Treat that as an order of magnitude for your own hardware.</p>
+  </section>
+
+  <section id="web-embedding" class="doc-section">
+    <h2>Embedding in your own page</h2>
+    <p>To build your own interface in React, Angular, Svelte, Lit or plain HTML, take <code>js/gs1-check.js</code>, and <code>js/gs1-keys.js</code> if you want the key presets. Nothing else is needed: no Vue, no stylesheet, no data files. The calculator's own logic is also framework-free; <code>evaluate()</code> in <code>app/src/compute.js</code> takes a request and a backend and returns a plain object.</p>
+    <p>The engine is synchronous, so a page that uses only the engine has no loading state. A page that uses the WebAssembly wrapper has three states, and its controls should stay disabled until the module is ready:</p>
+    <ol class="flow">
+      <li><strong>LOADING</strong>Controls disabled. <code>init()</code> is pending.</li>
+      <li><strong>READY</strong><code>init()</code> resolved. Calls are synchronous from here on.</li>
+      <li><strong>ERROR</strong><code>init()</code> rejected. Show the reason, or fall back to the engine as the calculator does.</li>
+    </ol>
+    <div class="code-block">
+      <div class="code-bar"><span>wasm-ui-state.js</span><button type="button" class="copy-on-dark" @click="copyOutput(recipes['wasm-ui-state.js'], 'uistate')">{{ copiedKey === 'uistate' ? 'Copied' : 'Copy' }}</button></div>
+      <pre>{{ recipes['wasm-ui-state.js'] }}</pre>
+    </div>
+  </section>
+
+  <section id="web-workers-batch" class="doc-section">
+    <h2>Web Worker batches</h2>
+    <p>A single check takes well under a microsecond, so ordinary form validation belongs on the main thread. A worker earns its place when a page verifies a very large list, for example an uploaded file of several hundred thousand identifiers, where even a fast loop would hold up rendering for a noticeable moment, and where parsing the file is the larger cost anyway.</p>
+    <p>The worker below reports progress every 5,000 items so that the page can drive a progress bar, and answers with one result for each value.</p>
+    <div class="code-block">
+      <div class="code-bar"><span>worker.js</span><button type="button" class="copy-on-dark" @click="copyOutput(recipes['worker.js'], 'workerjs')">{{ copiedKey === 'workerjs' ? 'Copied' : 'Copy worker' }}</button></div>
+      <pre>{{ recipes['worker.js'] }}</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-bar"><span>worker-main.js</span><button type="button" class="copy-on-dark" @click="copyOutput(recipes['worker-main.js'], 'workermain')">{{ copiedKey === 'workermain' ? 'Copied' : 'Copy caller' }}</button></div>
+      <pre>{{ recipes['worker-main.js'] }}</pre>
+    </div>
+  </section>
+
+  <!-- ============================== 3 ============================== -->
+  <div class="category-banner">3. Inputs, outputs and contracts</div>
+
+  <section id="inputs" class="doc-section">
+    <h2>Input controls</h2>
+    <p>The calculator has one form, <code>CalculatorForm.vue</code>. There are no file imports, no query parameters and no stored state: reloading the page returns it to the first row of each control.</p>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th>Control</th><th>Selector</th><th>Type</th><th>Validation</th><th>Notes</th></tr></thead>
+        <tbody><tr v-for="r in inputsTable" :key="r.control"><td>{{ r.control }}</td><td class="mono">{{ r.selector }}</td><td>{{ r.type }}</td><td>{{ r.validation }}</td><td>{{ r.notes }}</td></tr></tbody>
+      </table>
+    </div>
+    <p>The engine functions take strings only. Calculate functions take the data without its check; verify functions take the complete value. Nothing is trimmed, padded or re-cased.</p>
+  </section>
+
+  <section id="outputs" class="doc-section">
+    <h2>Outputs and return shapes</h2>
+    <div class="data-table-wrapper tall">
+      <table class="data-table">
+        <thead><tr><th>Source</th><th>Shape</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>checkDigit</code>, <code>priceWeightCheckDigit4</code>, <code>priceWeightCheckDigit5</code></td><td class="mono">'0' to '9'</td><td>One character, always a string.</td></tr>
+          <tr><td><code>checkCharacterPair</code></td><td class="mono">'2K'</td><td>Two characters from the 32 check characters.</td></tr>
+          <tr><td><code>verify…</code>, <code>verifyKey</code></td><td class="mono">true | false</td><td><code>false</code> means well-formed with a wrong check. Malformed input throws.</td></tr>
+          <tr><td><code>weightedProduct</code></td><td class="mono">0 to 9</td><td>A number: the one function that does not return a string.</td></tr>
+          <tr><td><code>completeKey</code></td><td class="mono">'4012345000016DOC-1'</td><td>Data, then the check, then the serial component if the key has one.</td></tr>
+          <tr><td><code>splitKey</code></td><td class="mono">{ key, check, data, checkValue, checkPosition, serial }</td><td><code>check</code> is 'digit' or 'pair'. <code>checkPosition</code> is zero-based. The check is reported, not judged.</td></tr>
+          <tr><td><code>explainCheckDigit</code></td><td class="mono">{ section, input, steps[{ position, digit, multiplier, product }], sum, nearestMultipleOfTen, checkDigit, result }</td><td>Table 7-9 as data.</td></tr>
+          <tr><td><code>explainPriceWeightCheckDigit4</code></td><td class="mono">{ section, input, steps[{ position, digit, factor, weightedProduct }], sum, sumTimesThree, checkDigit }</td><td>Table 7-15 as data.</td></tr>
+          <tr><td><code>explainPriceWeightCheckDigit5</code></td><td class="mono">{ section, input, steps[…], sum, nearestMultipleOfTen, difference, reverseLookupFactor, checkDigit }</td><td>Table 7-17 as data.</td></tr>
+          <tr><td><code>explainCheckCharacterPair</code></td><td class="mono">{ section, input, steps[{ position, character, value, weight, product }], sum, checkValue, c1, c2, checkCharacters, result }</td><td>Figure 7-15 as data.</td></tr>
+          <tr><td><code>evaluate</code> (calculator), success</td><td class="mono">{ ok: true, kind, data, check, supplied, valid, serial, complete }</td><td><code>supplied</code> and <code>valid</code> are <code>null</code> in calculate mode. <code>complete</code> always carries the correct check.</td></tr>
+          <tr><td><code>evaluate</code> (calculator), failure</td><td class="mono">{ ok: false, error: { code, position } }</td><td>A caught <code>Gs1CheckError</code>. Any other exception is rethrown.</td></tr>
+          <tr><td>WebAssembly exports</td><td class="mono">i32</td><td>Zero or more is the answer; less than zero is an encoded error. See the <a href="#wasm-inspector" @click.prevent="go('wasm-inspector')">raw-call inspector</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In the <code>steps</code> of a trace, <code>position</code> counts from 1 at the left, to match the tables of section 7.9. Everywhere else positions are zero-based.</p>
+  </section>
+
+  <section id="error-codes" class="doc-section">
+    <h2>Error codes</h2>
+    <p>Input that cannot be processed throws <code>Gs1CheckError</code>, with a stable <code>code</code>, an English <code>message</code> for logs and a <code>position</code>. Switch on <code>code</code> and show your own text; do not parse <code>message</code>.</p>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th>code</th><th>WebAssembly code</th><th>Meaning</th><th>position</th><th>Text in the calculator</th></tr></thead>
+        <tbody><tr v-for="e in errorCodes" :key="e.code"><td class="mono">{{ e.code }}</td><td class="num">{{ e.wasm }}</td><td>{{ e.meaning }}</td><td>{{ e.position }}</td><td>{{ e.appText }}</td></tr></tbody>
+      </table>
+    </div>
+    <p><code>NOT_A_STRING</code> and <code>UNKNOWN_FORMAT</code> have no WebAssembly code because the module receives bytes and no format names; the wrapper raises them itself.</p>
+  </section>
+
+  <section id="scheme-directory" class="doc-section">
+    <h2>Key directory</h2>
+    <div class="callout">
+      <strong class="title">Keys without a check</strong>
+      <p>GIAI, GINC and CPID have no check digit and no check character pair, so they have no preset. The presets validate length, character set and the check. They do not validate the GS1 Company Prefix or any rule that depends on it.</p>
+    </div>
+    <div class="pills" role="radiogroup" aria-label="Key family">
+      <button v-for="f in keyFamilies" :key="f.name" type="button" class="pill" role="radio" :aria-checked="keyFamily === f.name ? 'true' : 'false'" @click="keyFamily = f.name">{{ f.name }} ({{ f.count }})</button>
+    </div>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th>Preset</th><th>Key</th><th>Family</th><th>AI</th><th>Clause</th><th>Check</th><th>Where the check sits</th><th>Structure</th></tr></thead>
+        <tbody><tr v-for="r in keyRows" :key="r.key"><td class="mono">{{ r.key }}</td><td>{{ r.title }}</td><td>{{ r.family }}</td><td class="mono">{{ r.ais }}</td><td>{{ r.section }}</td><td>{{ r.check }}</td><td>{{ r.position }}</td><td>{{ r.structure }}</td></tr></tbody>
+      </table>
+    </div>
+    <p>A GRAI is given without the leading zero that AI (8003) places in front of it. A GTIN-8, GTIN-12 or GTIN-13 padded to 14 digits with leading zeros is checked as <code>GTIN-14</code>; the padding does not change the check digit.</p>
+  </section>
+
+  <section id="test-vectors" class="doc-section">
+    <h2>Test vectors and runner</h2>
+    <p><code>vectors/test-vectors.json</code> is the single set of cases that the engine, the WebAssembly module and the calculator are tested against. <span class="tag spec">spec</span> marks a worked example printed in section 7.9. <span class="tag derived">derived</span> marks a case that is not in the specification and was computed from the published tables to cover an edge.</p>
+    <div class="toolbar">
+      <button type="button" class="btn-run-vectors" :disabled="engineState !== 'ready'" @click="runVectors">&#9654; Run all test vectors in this browser</button>
+      <button type="button" class="btn-ghost" @click="copyFixtures">{{ copiedKey === 'fixtures' ? 'Copied' : 'Copy JSON fixtures array' }}</button>
+      <span v-if="vectorSummary" :class="vectorSummary.passed === vectorSummary.total ? 'status-badge-pass' : 'status-badge-fail'" role="status">{{ vectorSummary.passed }}/{{ vectorSummary.total }} checks passing across {{ vectorSummary.backends === 2 ? 'JavaScript and WebAssembly' : 'JavaScript' }} (total {{ vectorSummary.ms }} ms)</span>
+    </div>
+    <div class="data-table-wrapper">
+      <table class="data-table wide">
+        <thead><tr><th>Group</th><th>Clause</th><th>Origin</th><th>Reference</th><th>Input</th><th>Expected</th><th>JavaScript</th><th>WebAssembly</th><th class="no-print"></th></tr></thead>
+        <tbody>
+          <tr v-for="(f, idx) in fixtures" :key="f.id">
+            <td>{{ f.key ? 'keys / ' + f.key : f.group }}</td>
+            <td>{{ f.section }}</td>
+            <td><span class="tag" :class="f.origin">{{ f.origin }}</span></td>
+            <td>{{ f.reference }}</td>
+            <td class="mono">{{ f.kind === 'key' ? f.value : f.input }}</td>
+            <td class="mono">{{ f.expected }}</td>
+            <td>
+              <span v-if="!vectorResults[f.id || idx]" class="status-badge-wait">not run</span>
+              <span v-else :class="vectorResults[f.id || idx].js.pass ? 'status-badge-pass' : 'status-badge-fail'">{{ vectorResults[f.id || idx].js.pass ? 'PASS' : 'FAIL ' + vectorResults[f.id || idx].js.detail }} ({{ vectorResults[f.id || idx].js.ms }}ms)</span>
+            </td>
+            <td>
+              <span v-if="!vectorResults[f.id || idx] || !vectorResults[f.id || idx].wasm" class="status-badge-wait">not run</span>
+              <span v-else :class="vectorResults[f.id || idx].wasm.pass ? 'status-badge-pass' : 'status-badge-fail'">{{ vectorResults[f.id || idx].wasm.pass ? 'PASS' : 'FAIL ' + vectorResults[f.id || idx].wasm.detail }} ({{ vectorResults[f.id || idx].wasm.ms }}ms)</span>
+            </td>
+            <td class="no-print"><button type="button" class="btn-ghost" @click="loadFixture(f)">Load in playground &#8599;</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The same file carries the intermediate values of each worked example (products, sums, check value), which the Node test suites assert as well. If you write your own implementation in another language, run it against this file.</p>
+  </section>
+
+  <!-- ============================== 4 ============================== -->
+  <div class="category-banner">4. Lifecycle and data flow</div>
+
+  <section id="lifecycle" class="doc-section">
+    <h2>Request lifecycle</h2>
+    <ol class="flow">
+      <li><strong>Bootstrap</strong><code>main.js</code> mounts <code>App</code>. Only the JavaScript backend is loaded.</li>
+      <li><strong>User event</strong>A change of preset, mode, value, serial or backend emits an <code>update:</code> event.</li>
+      <li><strong>State</strong><code>App</code> data changes; <code>request</code> recomputes.</li>
+      <li><strong>Structure</strong><code>evaluate()</code> validates with <code>splitKey</code>, <code>keyCheck</code> and <code>completeKey</code>, or with the plain verify functions.</li>
+      <li><strong>Calculation</strong>The chosen backend computes the check from the data part alone.</li>
+      <li><strong>Result</strong><code>{ ok: true, … }</code>, or <code>{ ok: false, error }</code> for a <code>Gs1CheckError</code>.</li>
+      <li><strong>Render</strong><code>ResultPanel</code>, the inline error text and, if open, the explanation update.</li>
+    </ol>
+    <h3>Two design decisions that shape the flow</h3>
+    <ul>
+      <li><strong>Structure is always validated in JavaScript; only the check itself comes from the chosen backend.</strong> The WebAssembly module knows nothing about keys or formats. <code>evaluate()</code> calls the key functions for their validation, then asks the backend for the check over <code>data</code>. A backend is therefore just four functions.</li>
+      <li><strong>The explanation always comes from the JavaScript engine.</strong> <code>trace()</code> calls the <code>explain…</code> functions whichever backend produced the result. The module has no trace exports.</li>
+    </ul>
+    <h3>Loading the WebAssembly module</h3>
+    <ol class="flow">
+      <li><strong>idle</strong>Nothing fetched. The calculator starts here.</li>
+      <li><strong>loading</strong>The <code>backend</code> watcher calls <code>loadWasm()</code> the first time <em>WebAssembly</em> or <em>Both</em> is chosen. <code>activeBackend</code> stays on JavaScript meanwhile.</li>
+      <li><strong>ready</strong><code>wasmBackend.init()</code> resolved. Results now come from the module.</li>
+      <li><strong>failed</strong>The message is shown and <code>backend</code> returns to <code>js</code>. Choosing WebAssembly again retries.</li>
+    </ol>
+    <p>There is no server path, no routing and no content negotiation. The built calculator is static files.</p>
+  </section>
+
+  <section id="regex-table" class="doc-section">
+    <h2>Patterns and character sets</h2>
+    <p>The codebase has three regular expressions. The engine validates with explicit loops, not patterns, because a loop can report the position of the first offending character.</p>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th>Name</th><th>Pattern or test</th><th>Where</th><th>Deconstruction</th><th>Why</th></tr></thead>
+        <tbody><tr v-for="p in patterns" :key="p.name"><td>{{ p.name }}</td><td class="mono">{{ p.source }}</td><td>{{ p.where }}</td><td>{{ p.detail }}</td><td>{{ p.why }}</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============================== 5 ============================== -->
+  <div class="category-banner">5. Algorithms</div>
+
+  <section id="algorithms" class="doc-section">
+    <h2>The four calculations</h2>
+
+    <h3>7.9.1 Standard check digit</h3>
+    <p>Multiply the data digits alternately by 3 and 1, starting with 3 at the rightmost data digit and working left. Add the products. The check digit is the amount that takes the sum up to the next multiple of ten, or 0 if the sum is one already.</p>
+    <p>For <em>N</em> data digits <em>d</em><sub>1</sub> … <em>d</em><sub><em>N</em></sub>: the multiplier of <em>d</em><sub><em>i</em></sub> is 3 when <em>N</em> &minus; <em>i</em> is even and 1 when it is odd. In the engine: <code>(n - 1 - i) % 2 === 0 ? 3 : 1</code> with a zero-based <code>i</code>.</p>
+    <p>Worked example (Table 7-9), 37610425002123456: products 9, 7, 18, 1, 0, 4, 6, 5, 0, 0, 6, 1, 6, 3, 12, 5, 18; sum 101; next multiple of ten 110; check digit 110 &minus; 101 = 9.</p>
+    <div class="callout">
+      <strong class="title">Why the direction matters</strong>
+      <p>Anchoring the weights at the right is what lets one algorithm serve every length. Padding a GTIN-13 with a leading zero to make a GTIN-14 shifts no weight, so the check digit stays the same. An implementation that starts the 3, 1 pattern from the left is correct for odd data lengths only by accident.</p>
+    </div>
+
+    <h3>7.9.2 to 7.9.4 Price/weight check digits</h3>
+    <p>Each position of the field has an assigned weighting factor. A factor is not a multiplier but a table: the <em>weighted product</em> of a digit is looked up in the table of the factor for its position.</p>
+    <p><strong>Four-digit field</strong> (factors 2-, 2-, 3, 5-): add the four weighted products, multiply the sum by 3, and take the units digit. Worked example (Table 7-15), 2875: weighted products 4, 5, 1, 3; sum 13; 13 &times; 3 = 39; check digit 9.</p>
+    <p><strong>Five-digit field</strong> (factors 5+, 2-, 5-, 5+, 2-): add the five weighted products and subtract the sum from the next multiple of ten. The result is not the check digit. It is a weighted product in the 5- table, and the check digit is the digit that produces it. Worked example (Table 7-17), 14685: weighted products 5, 8, 7, 4, 9; sum 33; 40 &minus; 33 = 7; in the 5- table the digit 6 has weighted product 7; check digit 6.</p>
+    <p>In the engine the reverse lookup is <code>WEIGHTED_PRODUCTS['5-'].indexOf(difference)</code>. It is well defined because each factor table is a permutation of the digits 0 to 9.</p>
+
+    <h3>7.9.5 Check character pair</h3>
+    <p>Give each data character its assigned value from Table 7-18 (0 to 81). Give each position a prime weight, starting with 2 at the rightmost character and rising to the left: 2, 3, 5, 7, 11 and so on up to 83. Multiply and add. The remainder of the sum on division by 1021 is the check value <em>C</em><sub>k</sub>. Then <em>C</em><sub>1</sub> = floor(<em>C</em><sub>k</sub> &divide; 32) and <em>C</em><sub>2</sub> = <em>C</em><sub>k</sub> mod 32, and each is replaced by its character from Table 7-19.</p>
+    <p>Worked example (Figure 7-15), 1987654Ad4X4bL5ttr2310c: sum 24521; 24521 mod 1021 = 17; <em>C</em><sub>1</sub> = 0 and <em>C</em><sub>2</sub> = 17; check characters 2 and K.</p>
+    <p>There are 23 prime weights, so the data may have at most 23 characters; with the pair that is the 25-character maximum of GMN and HIDRI. The largest possible sum is 81 &times; 874 = 70,794 (874 being the sum of the 23 primes), which no integer type in either implementation can overflow.</p>
+  </section>
+
+  <section id="live-playground" class="doc-section">
+    <h2>Live playground</h2>
+    <p>This runs the engine files shipped beside this guide. The result is computed by the JavaScript engine, by the WebAssembly wrapper and by a raw call into the module, and the three are shown together.</p>
+    <div class="playground">
+      <div class="pills" aria-label="Demo presets">
+        <button v-for="d in demos" :key="d.id" type="button" class="pill" @click="loadDemo(d)">{{ d.label }}</button>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="pg-preset">Calculation or key</label>
+          <select id="pg-preset" v-model="pgPreset"><option v-for="p in pgPresets" :key="p.id" :value="p.id">{{ p.label }}</option></select>
+        </div>
+        <div class="field">
+          <span id="pg-mode-label" style="font-weight:600;color:#002c6c">Mode</span>
+          <div class="pills" role="radiogroup" aria-labelledby="pg-mode-label" style="margin:0">
+            <button type="button" class="pill" role="radio" :aria-checked="pgMode === 'calculate' ? 'true' : 'false'" @click="pgMode = 'calculate'">Calculate</button>
+            <button type="button" class="pill" role="radio" :aria-checked="pgMode === 'verify' ? 'true' : 'false'" @click="pgMode = 'verify'">Verify</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field grow"><label for="pg-input">{{ pgMode === 'verify' ? 'Complete value, including its check' : 'Data, without the check' }}</label>
+          <input id="pg-input" type="text" class="mono" v-model="pgInput" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div v-if="pgHasSerial" class="field grow"><label for="pg-serial">Serial component (optional)</label>
+          <input id="pg-serial" type="text" class="mono" v-model="pgSerial" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+      </div>
+
+      <p v-if="engineState === 'loading'" class="count" role="status">Loading the engine…</p>
+      <p v-else-if="engineState === 'error'" class="truncation" role="alert">The engine is not loaded, so nothing can be calculated here. See the notice at the top of the page.</p>
+      <p v-else-if="!pgEval" class="count">Enter a value.</p>
+
+      <div v-else-if="!pgEval.ok" class="callout orange" role="alert">
+        <strong class="title">Gs1CheckError: {{ pgEval.code }}</strong>
+        <p>{{ pgEval.message }}</p>
+        <p><code>code</code> = <code>{{ pgEval.code }}</code>, <code>position</code> = <code>{{ pgEval.position === null ? 'null' : pgEval.position }}</code><span v-if="pgEval.position !== null"> (zero-based; the character is "{{ pgInput[pgEval.position] }}")</span></p>
+      </div>
+
+      <div v-else>
+        <div class="result-line">
+          <span v-if="pgEval.valid === true" class="status-badge-pass">VALID</span>
+          <span v-if="pgEval.valid === false" class="status-badge-fail">NOT VALID: found {{ pgEval.supplied }}, expected {{ pgEval.check }}</span>
+          <span>Check</span><span class="big">{{ pgEval.check }}</span>
+          <span>Complete value</span><span class="big">{{ pgEval.data }}<mark>{{ pgEval.check }}</mark>{{ pgEval.serial }}</span>
+          <button type="button" class="btn-ghost" @click="copyOutput(pgEval.complete, 'pgcomplete')">{{ copiedKey === 'pgcomplete' ? 'Copied' : 'Copy' }}</button>
+        </div>
+        <div class="data-table-wrapper tall">
+          <table class="data-table wide">
+            <thead><tr><th>Implementation</th><th>Call</th><th>Returns</th><th>Agrees</th><th class="no-print"></th></tr></thead>
+            <tbody>
+              <tr><td>JavaScript engine</td><td class="mono">js/gs1-check.js</td><td class="mono">'{{ pgEval.check }}'</td><td><span class="status-badge-pass">reference</span></td><td class="no-print"><button type="button" class="btn-ghost" @click="copyOutput(pgEval.check, 'pgjs')">{{ copiedKey === 'pgjs' ? '&#10003; Copied' : 'Copy' }}</button></td></tr>
+              <tr><td>WebAssembly wrapper</td><td class="mono">wasm/gs1-check-wasm.js</td><td class="mono">{{ pgEval.wasm === null ? 'module not loaded' : "'" + pgEval.wasm + "'" }}</td><td><span v-if="pgEval.wasm === null" class="status-badge-wait">not run</span><span v-else :class="pgEval.wasm === pgEval.check ? 'status-badge-pass' : 'status-badge-fail'">{{ pgEval.wasm === pgEval.check ? 'same' : 'DIFFERENT' }}</span></td><td class="no-print"><button v-if="pgEval.wasm !== null" type="button" class="btn-ghost" @click="copyOutput(pgEval.wasm, 'pgwasm')">{{ copiedKey === 'pgwasm' ? '&#10003; Copied' : 'Copy' }}</button></td></tr>
+              <tr><td>Raw module export</td><td class="mono">wasm/gs1-check.wasm</td><td class="mono">{{ pgEval.raw === null ? 'module not loaded' : pgEval.raw }}</td><td><span v-if="pgEval.raw === null" class="status-badge-wait">not run</span><span v-else class="status-badge-pass">{{ pgEval.kind === 'pair' ? 'two ASCII codes, first × 256 + second' : 'the digit as an integer' }}</span></td><td class="no-print"><button v-if="pgEval.raw !== null" type="button" class="btn-ghost" @click="copyOutput(String(pgEval.raw), 'pgraw')">{{ copiedKey === 'pgraw' ? '&#10003; Copied' : 'Copy' }}</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Step-by-step trace, from <code>{{ pgEval.kind === 'digit' ? 'explainCheckDigit' : pgEval.kind === 'pair' ? 'explainCheckCharacterPair' : pgEval.kind === 'price4' ? 'explainPriceWeightCheckDigit4' : 'explainPriceWeightCheckDigit5' }}</code> (section {{ pgEval.trace.section }})</h4>
+        <div class="data-table-wrapper">
+          <table class="data-table wide">
+            <thead><tr><th v-for="c in pgColumns" :key="c[0]">{{ c[1] }}</th></tr></thead>
+            <tbody><tr v-for="s in pgEval.trace.steps" :key="s.position"><td v-for="c in pgColumns" :key="c[0]" class="mono">{{ s[c[0]] }}</td></tr></tbody>
+          </table>
+        </div>
+        <ol class="phases">
+          <li v-for="p in pgPhases" :key="p.label"><strong>{{ p.label }}</strong><span>{{ p.text }}</span></li>
+        </ol>
+      </div>
+
+      <h4>Code for this state</h4>
+      <div class="code-block">
+        <div class="code-bar"><span>JavaScript</span><button type="button" class="copy-on-dark" @click="copyOutput(pgSnippet, 'pgsnippet')">{{ copiedKey === 'pgsnippet' ? 'Copied' : 'Copy' }}</button></div>
+        <pre>{{ pgSnippet }}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="weighting-explorer" class="doc-section">
+    <h2>Weighting factor explorer</h2>
+    <p>Section 7.9.2 states a calculation rule for each weighting factor and prints the resulting table. The code uses the tables. Pick a factor and a digit to see the rule reproduce the table entry.</p>
+    <div class="playground">
+      <span id="factor-label" style="font-weight:600;color:#002c6c">Weighting factor</span>
+      <div class="pills" role="radiogroup" aria-labelledby="factor-label">
+        <button v-for="f in ['2-', '3', '5+', '5-']" :key="f" type="button" class="pill" role="radio" :aria-checked="factorName === f ? 'true' : 'false'" @click="factorName = f">{{ f }}</button>
+      </div>
+      <span id="digit-label" style="font-weight:600;color:#002c6c">Digit</span>
+      <div class="digit-strip" role="radiogroup" aria-labelledby="digit-label">
+        <button v-for="d in 10" :key="d" type="button" role="radio" :class="{ active: factorDigit === d - 1 }" :aria-checked="factorDigit === d - 1 ? 'true' : 'false'" @click="factorDigit = d - 1">{{ d - 1 }}</button>
+      </div>
+      <p><strong>Rule:</strong> {{ factorRule }}</p>
+      <ol class="phases">
+        <li v-for="(line, i) in factorWorking.lines" :key="i"><strong>Step {{ i + 1 }}</strong><span>{{ line }}</span></li>
+      </ol>
+      <div class="data-table-wrapper tall">
+        <table class="data-table">
+          <thead><tr><th>Digit</th><th v-for="d in 10" :key="d">{{ d - 1 }}</th></tr></thead>
+          <tbody><tr :class="{ hit: true }"><td>Weighted product, factor {{ factorName }}</td><td v-for="d in 10" :key="d" class="num"><strong v-if="factorDigit === d - 1">[{{ factorRow[d - 1] }}]</strong><span v-else>{{ factorRow[d - 1] }}</span></td></tr></tbody>
+        </table>
+      </div>
+      <p>Factor {{ factorName }} is assigned to position {{ factorUse.four }} of the four-digit field and position {{ factorUse.five }} of the five-digit field.</p>
+      <div class="code-block">
+        <div class="code-bar"><span>JavaScript</span><button type="button" class="copy-on-dark" @click="copyOutput(factorSnippet, 'factor')">{{ copiedKey === 'factor' ? 'Copied' : 'Copy' }}</button></div>
+        <pre>{{ factorSnippet }}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="wasm-inspector" class="doc-section">
+    <h2>WebAssembly raw-call inspector</h2>
+    <p>The module's interface is: write ASCII bytes at <code>input_ptr()</code>, call an export with the byte count, read one 32-bit integer. A result of zero or more is the answer. A negative result encodes an error as &minus;(code + 8 &times; position).</p>
+    <div class="playground">
+      <div class="pills" aria-label="Raw call presets">
+        <button type="button" class="pill" @click="rawExport = 'check_digit'; rawInput = '37610425002123456'">Valid digits</button>
+        <button type="button" class="pill" @click="rawExport = 'check_digit'; rawInput = '12a4'">Letter among digits</button>
+        <button type="button" class="pill" @click="rawExport = 'price_weight_check_digit_4'; rawInput = '28750'">Wrong length</button>
+        <button type="button" class="pill" @click="rawExport = 'check_character_pair'; rawInput = '1987654Ad4X4bL5ttr2310c'">Packed pair</button>
+        <button type="button" class="pill" @click="rawExport = 'check_value'; rawInput = '1987654Ad4X4bL5ttr2310c'">Check value</button>
+        <button type="button" class="pill" @click="rawExport = 'check_character_pair'; rawInput = 'AB#1'">Character outside the set</button>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="raw-export">Export</label>
+          <select id="raw-export" v-model="rawExport"><option v-for="e in rawExports" :key="e" :value="e">{{ e }}(len)</option></select>
+        </div>
+        <div class="field grow"><label for="raw-input">Input text</label>
+          <input id="raw-input" type="text" class="mono" v-model="rawInput" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+      </div>
+      <p v-if="wasmState !== 'ready'" class="count" role="status">{{ wasmState === 'loading' ? 'Loading the module…' : 'The module is not loaded.' }}</p>
+      <ol v-else class="phases">
+        <li><strong>Bytes written</strong><span>{{ rawInput.length }} at input_ptr(): {{ rawBytes }}{{ rawInput.length > 32 ? ' …' : '' }}</span></li>
+        <li><strong>Call</strong><span>{{ rawExport }}({{ rawInput.length }})</span></li>
+        <li v-if="rawResult && rawResult.tooLong"><strong>Result</strong><span>Not called: longer than input_capacity()</span></li>
+        <li v-if="rawResult && !rawResult.tooLong"><strong>Result</strong><span>{{ rawResult.value }}</span></li>
+        <li v-if="rawResult && !rawResult.tooLong && !rawResult.ok"><strong>Decoded error</strong><span>{{ rawResult.working }}: code {{ rawResult.codeNumber }} is {{ rawResult.code }}, position {{ rawResult.position }}</span></li>
+        <li v-if="rawResult && rawResult.pair"><strong>Decoded pair</strong><span>{{ rawResult.working }}</span></li>
+      </ol>
+    </div>
+    <div class="data-table-wrapper tall">
+      <table class="data-table">
+        <thead><tr><th>Export</th><th>Clause</th><th>Result when zero or more</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">memory</td><td></td><td>The module's linear memory.</td></tr>
+          <tr><td class="mono">input_ptr()</td><td></td><td>Address of the input buffer.</td></tr>
+          <tr><td class="mono">input_capacity()</td><td></td><td>Size of the input buffer in bytes: 4096.</td></tr>
+          <tr><td class="mono">check_digit(len)</td><td>7.9.1</td><td>The check digit, 0 to 9.</td></tr>
+          <tr><td class="mono">weighted_product(factor, digit)</td><td>7.9.2</td><td>The weighted product. <code>factor</code> is 0 for 2-, 1 for 3, 2 for 5+ and 3 for 5-. Returns &minus;1 if either argument is out of range.</td></tr>
+          <tr><td class="mono">price_weight_check_digit_4(len)</td><td>7.9.3</td><td>The check digit, 0 to 9.</td></tr>
+          <tr><td class="mono">price_weight_check_digit_5(len)</td><td>7.9.4</td><td>The check digit, 0 to 9.</td></tr>
+          <tr><td class="mono">check_value(len)</td><td>7.9.5</td><td>The check value before it becomes characters, 0 to 1020.</td></tr>
+          <tr><td class="mono">check_character_pair(len)</td><td>7.9.5</td><td>The two check characters as first &times; 256 + second, both ASCII codes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The same steps work from any WebAssembly host, in any language, because the module imports nothing. Only the JavaScript route is tested in this project, so run the test vectors through any other binding you write.</p>
+  </section>
+
+  <!-- ============================== 6 ============================== -->
+  <div class="category-banner">6. Code reference</div>
+
+  <section id="methods-index" class="doc-section">
+    <h2>Methods index</h2>
+    <p>Every function in the engine, the key presets, the WebAssembly wrapper, the Rust source and the calculator's logic module: {{ methodTotal }} in all. Signatures, line ranges and source are generated from the files by <code>guide/build.mjs</code>, so they cannot drift from the code this guide ships with.</p>
+    <div class="pills" role="radiogroup" aria-label="Method category">
+      <button v-for="c in methodCategories" :key="c.name" type="button" class="pill" role="radio" :aria-checked="methodCategory === c.name ? 'true' : 'false'" @click="methodCategory = c.name">{{ c.name }} ({{ c.count }})</button>
+    </div>
+    <div class="toolbar">
+      <input type="search" v-model="methodFilter" autocomplete="off" placeholder="Filter by name or file" aria-label="Filter methods">
+      <button type="button" class="btn-ghost" @click="expandAll">Expand all</button>
+      <button type="button" class="btn-ghost" @click="collapseAll">Collapse all</button>
+      <span class="count" role="status">{{ methodsShown.length }} shown</span>
+    </div>
+    <div v-for="m in methodsShown" :key="m.id" :id="m.id" class="method-card">
+      <div class="method-header" tabindex="0" role="button" :aria-expanded="openMethods[m.id] ? 'true' : 'false'" @click="toggleMethod(m.id)" @keydown.enter="toggleMethod(m.id)" @keydown.space.prevent="toggleMethod(m.id)">
+        <span class="chev" aria-hidden="true">{{ openMethods[m.id] ? '&#9662;' : '&#9656;' }}</span>
+        <span class="sig">{{ m.name }}</span>
+        <span class="tag">{{ m.scope }}</span>
+        <span class="tag">{{ m.category }}</span>
+        <span class="anchor">{{ m.file }}:L{{ m.start }}&ndash;{{ m.end }}</span>
+        <button type="button" class="btn-ghost no-print" @click.stop="copyOutput(m.signature, 'sig-' + m.id)">{{ copiedKey === 'sig-' + m.id ? 'Copied' : 'Copy signature' }}</button>
+      </div>
+      <div class="method-body" v-show="openMethods[m.id]">
+        <pre>{{ m.signature }}</pre>
+        <p v-if="m.summary">{{ m.summary }}</p>
+        <div v-if="m.params.length" class="data-table-wrapper tall">
+          <table class="data-table">
+            <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody><tr v-for="p in m.params" :key="p.name"><td class="mono">{{ p.name }}</td><td class="mono">{{ p.type }}</td><td>{{ p.description }}</td></tr></tbody>
+          </table>
+        </div>
+        <p v-if="m.returns"><strong>Returns:</strong> <span class="mono">{{ m.returns }}</span></p>
+        <div class="code-block">
+          <div class="code-bar"><span>{{ m.file }}:L{{ m.start }}&ndash;{{ m.end }}</span><button type="button" class="copy-on-dark" @click="copyOutput(m.source, 'src-' + m.id)">{{ copiedKey === 'src-' + m.id ? 'Copied' : 'Copy' }}</button></div>
+          <pre>{{ m.source }}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== 7 ============================== -->
+  <div class="category-banner">7. User interface</div>
+
+  <section id="state-dictionary" class="doc-section">
+    <h2>Reactive state</h2>
+    <p>All application state lives in <code>App.vue</code>. The four child components receive props and emit events; none of them owns anything that outlives a single interaction except the copy feedback and the open state of the explanation.</p>
+    <div class="data-table-wrapper">
+      <table class="data-table wide">
+        <thead><tr><th>Name</th><th>Kind</th><th>Component</th><th>Initial value</th><th>Role</th></tr></thead>
+        <tbody><tr v-for="(s, i) in stateTable" :key="i"><td class="mono">{{ s.name }}</td><td><span class="tag">{{ s.kind }}</span></td><td>{{ s.owner }}</td><td class="mono">{{ s.initial }}</td><td>{{ s.role }}</td></tr></tbody>
+      </table>
+    </div>
+    <p>There are no lifecycle hooks in the calculator. Nothing is fetched at start-up, and the WebAssembly module loads from a watcher, on demand.</p>
+  </section>
+
+  <section id="reactive-cascade" class="doc-section">
+    <h2>Reactive cascade</h2>
+    <p>One keystroke, from event to pixels:</p>
+    <ol class="flow">
+      <li v-for="c in cascade" :key="c.stage"><strong>{{ c.stage }}</strong>{{ c.detail }}</li>
+    </ol>
+    <p><code>evaluation</code> is the single point every output derives from. To add an output, derive it from <code>evaluation</code>; to add an input, add it to <code>request</code>. Nothing is debounced, because a calculation takes microseconds.</p>
+  </section>
+
+  <section id="dom-mapping-table" class="doc-section">
+    <h2>DOM and directive map</h2>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th>Element</th><th>Directives</th><th>Emits</th><th>Handled by</th></tr></thead>
+        <tbody><tr v-for="d in domMap" :key="d.selector"><td class="mono">{{ d.selector }}</td><td class="mono">{{ d.directive }}</td><td class="mono">{{ d.event }}</td><td>{{ d.handler }}</td></tr></tbody>
+      </table>
+    </div>
+    <p>Every string the user sees comes from <code>app/src/messages.js</code>. No component contains literal interface text.</p>
+  </section>
+
+  <section id="screens" class="doc-section">
+    <h2>Screens</h2>
+    <p>Captured from the built calculator by <code>guide/capture.mjs</code> at a width of 1000 pixels.</p>
+    <div class="shots">
+      <figure v-for="s in screensShown" :key="s.key">
+        <img :src="s.src" :alt="s.title + '. ' + s.caption" loading="lazy">
+        <figcaption><strong>{{ s.title }}</strong>{{ s.caption }}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================== 8 ============================== -->
+  <div class="category-banner">8. Maintenance</div>
+
+  <section id="algorithm-matrix" class="doc-section">
+    <h2>Algorithm matrix</h2>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th>Clause</th><th>Calculation</th><th>Input</th><th>Weights</th><th>Reduction</th><th>Output</th><th>Function</th></tr></thead>
+        <tbody><tr v-for="a in algorithmMatrix" :key="a.section"><td>{{ a.section }}</td><td>{{ a.name }}</td><td>{{ a.input }}</td><td>{{ a.weights }}</td><td class="mono">{{ a.reduce }}</td><td>{{ a.output }}</td><td class="mono">{{ a.fn }}</td></tr></tbody>
+      </table>
+    </div>
+
+    <h3 id="error-detection-lab">Error detection lab</h3>
+    <p>What does the standard check digit catch? Enter a complete, valid numeric value. The lab changes each digit to each of the nine other digits, and swaps each pair of neighbours, and counts how many of the altered values the check digit rejects.</p>
+    <div class="playground">
+      <div class="pills" aria-label="Lab presets">
+        <button type="button" class="pill" @click="labInput = '376104250021234569'">SSCC from Table 7-9</button>
+        <button type="button" class="pill" @click="labInput = '6291041500213'">GTIN-13</button>
+        <button type="button" class="pill" @click="labInput = '0506162738497'">Neighbours that differ by 5</button>
+      </div>
+      <div class="field-row">
+        <div class="field grow"><label for="lab-input">Complete value with a correct check digit</label>
+          <input id="lab-input" type="text" class="mono" v-model="labInput" autocomplete="off" inputmode="numeric" spellcheck="false">
+        </div>
+      </div>
+      <p v-if="!lab" class="count" role="status">The engine is not loaded.</p>
+      <p v-else-if="lab.error" class="truncation" role="alert">{{ lab.error }}</p>
+      <div v-else>
+        <div class="result-line">
+          <span :class="lab.substitutionsCaught === lab.substitutions ? 'status-badge-pass' : 'status-badge-fail'">{{ lab.substitutionsCaught }}/{{ lab.substitutions }} single-digit substitutions detected</span>
+          <span :class="lab.swapCaught === lab.swapTotal ? 'status-badge-pass' : 'status-badge-fail'">{{ lab.swapCaught }}/{{ lab.swapTotal }} swaps of unequal neighbours detected</span>
+        </div>
+        <div class="data-table-wrapper">
+          <table class="data-table wide">
+            <thead><tr><th>Positions (zero-based)</th><th>Neighbours</th><th>Value after the swap</th><th>Outcome</th></tr></thead>
+            <tbody><tr v-for="s in lab.swaps" :key="s.index"><td class="num">{{ s.index }}, {{ s.index + 1 }}</td><td class="mono">{{ s.pair }}</td><td class="mono">{{ s.same ? 'unchanged' : s.swapped }}</td><td><span v-if="s.same" class="status-badge-wait">same digit</span><span v-else :class="s.caught ? 'status-badge-pass' : 'status-badge-fail'">{{ s.caught ? 'detected' : 'NOT detected' }}</span></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="callout">
+      <strong class="title">Reading the result</strong>
+      <p>Every single-digit substitution is detected, because the weights 1 and 3 share no factor with 10. A swap of two neighbours changes the sum by twice their difference, so it goes undetected exactly when the two digits differ by 5 (0 and 5, 1 and 6, 2 and 7, 3 and 8, 4 and 9). This is a property of the algorithm in the specification, not of this code. It is why a matching check digit is evidence against a keying error and not proof of a correct key.</p>
+    </div>
+  </section>
+
+  <section id="key-anatomy" class="doc-section">
+    <h2>Key definition anatomy</h2>
+    <p><code>GS1_KEYS</code> in <code>js/gs1-keys.js</code> is declarative. A key is one entry; no key has code of its own.</p>
+<pre>GRAI: {
+  title: 'Global Returnable Asset Identifier',  // shown in the calculator's list
+  ais: ['8003'],            // Application Identifiers the key is used with (information only)
+  section: '3.9.3',         // clause of the General Specifications that defines the key
+  check: 'digit',           // 'digit' (7.9.1) or 'pair' (7.9.5)
+  dataLength: 12,           // digits before the check digit; the check digit is at this zero-based index
+  serial: {                 // optional component after the check digit; omit if the key has none
+    maxLength: 16,
+    characters: 'ai82',     // 'ai82' (GS1 AI encodable character set) or 'numeric'
+  },
+  note: '…',                // optional remark
+},
+
+GMN: {
+  title: 'Global Model Number',
+  ais: ['8013'],
+  section: '3.9.13',
+  check: 'pair',
+  maxLength: 25,            // whole key, including the two check characters
+},</pre>
+    <ul>
+      <li><strong><code>check: 'digit'</code></strong> needs <code>dataLength</code>. The check digit sits at index <code>dataLength</code>, and anything after it is the serial component, which is validated but never enters the calculation.</li>
+      <li><strong><code>check: 'pair'</code></strong> needs <code>maxLength</code>. The pair is the last two characters and covers everything before them.</li>
+      <li>The calculator builds its list of presets from this object (<code>KEY_PRESETS</code> in <code>app/src/compute.js</code>), and this guide builds its key directory from it too.</li>
+    </ul>
+  </section>
+
+  <section id="troubleshooting-matrix" class="doc-section">
+    <h2>Troubleshooting</h2>
+    <div class="data-table-wrapper">
+      <table class="data-table">
+        <thead><tr><th>Symptom</th><th>Cause</th><th>Resolution</th></tr></thead>
+        <tbody><tr v-for="(t, i) in troubleshooting" :key="i"><td>{{ t.symptom }}</td><td>{{ t.cause }}</td><td>{{ t.fix }}</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="how-to" class="doc-section">
+    <h2>How to change things</h2>
+
+    <h3>Run the tests</h3>
+    <ol>
+      <li><code>npm test</code> runs the engine tests, the WebAssembly differential tests, the recipe tests and the guide audit with Node alone. Nothing needs installing.</li>
+      <li><code>npm run test:rust</code> runs the Rust unit tests. It needs Rust; <code>rust-toolchain.toml</code> selects the version and the WebAssembly target.</li>
+      <li><code>npm run app:install</code> once, then <code>npm run app:test</code>, runs the calculator's logic and component tests.</li>
+      <li>To try everything in a browser with no build tools, run <code>npm run serve</code> and open <code>/wasm/demo/</code> for the module demo or <code>/app/public/developer-guide/</code> for this guide. The calculator itself needs <code>npm run app:dev</code> or a build.</li>
+    </ol>
+
+    <h3>Add a GS1 key</h3>
+    <ol>
+      <li>Add an entry to <code>GS1_KEYS</code> in <code>js/gs1-keys.js</code>, citing the clause that defines the key.</li>
+      <li>Add at least one entry to the <code>keys</code> array of <code>vectors/test-vectors.json</code>, marked <code>"origin": "spec"</code> with a <code>reference</code> if the value is printed in the specification and <code>"derived"</code> if not.</li>
+      <li>Add its family to <code>KEY_FAMILY</code> in <code>guide/src/app.js</code> so that the key directory can group it.</li>
+      <li>Run <code>npm test</code>, then <code>npm run guide:build</code>. The calculator and this guide pick the key up from <code>GS1_KEYS</code>.</li>
+    </ol>
+
+    <h3>Move to a new release of the General Specifications</h3>
+    <ol>
+      <li>Compare section 7.9 of the new release with the previous one: the text, every table and every worked example.</li>
+      <li>Compare the clauses of section 3 cited in <code>GS1_KEYS</code>; clause numbers move between releases.</li>
+      <li>Change <code>vectors/test-vectors.json</code> first, then the engine and <code>wasm/src/lib.rs</code> until all tests pass.</li>
+      <li>Update <code>GENSPECS_RELEASE</code> in <code>js/gs1-check.js</code>, the release in <code>README.md</code>, and the <code>source</code> line of the vectors file. The calculator footer and this guide read <code>GENSPECS_RELEASE</code>.</li>
+      <li>Review <code>docs/errata-section-7.9.md</code>: remove items the new release has corrected.</li>
+    </ol>
+
+    <h3>Change the Rust source</h3>
+    <ol>
+      <li>Edit <code>wasm/src/lib.rs</code> and run <code>npm run test:rust</code>.</li>
+      <li>Run <code>npm run build:wasm</code>, then <code>npm test</code> for the differential tests against the engine.</li>
+      <li>Run <code>npm run guide:build</code> so that the copy beside this guide matches.</li>
+      <li>Commit <code>wasm/gs1-check.wasm</code> with the source. The continuous integration run rebuilds the module and fails if the committed file differs.</li>
+    </ol>
+
+    <h3>Change the engine</h3>
+    <ol>
+      <li>Add or change the vector first, then the code in <code>js/gs1-check.js</code>, then the same behaviour in <code>wasm/src/lib.rs</code> and, if the signature changed, in <code>wasm/gs1-check-wasm.js</code>.</li>
+      <li>Keep error codes stable. Callers switch on them.</li>
+      <li>Run <code>npm run guide:build</code>. The methods index, with its line ranges, is regenerated from the source.</li>
+    </ol>
+
+    <h3>Translate or reword the calculator</h3>
+    <ol>
+      <li>All text is in <code>app/src/messages.js</code>, including the error texts keyed by error code.</li>
+      <li>Entries that take values are functions; keep their parameters.</li>
+    </ol>
+
+    <h3>Add a calculator backend</h3>
+    <ol>
+      <li>Copy <code>app/src/backends/js.js</code>. A backend is an object with an <code>id</code>, an <code>init()</code> that returns a promise, and the functions <code>checkDigit</code>, <code>priceWeightCheckDigit4</code>, <code>priceWeightCheckDigit5</code> and <code>checkCharacterPair</code>, each taking the data string and returning the check string or throwing <code>Gs1CheckError</code>.</li>
+      <li>Offer it in <code>BackendSwitch.vue</code> and choose it in <code>activeBackend</code> in <code>App.vue</code>. The functions must be synchronous once <code>init()</code> has resolved.</li>
+    </ol>
+
+    <h3>Update this guide</h3>
+    <ol>
+      <li>Edit the sources in <code>guide/src/</code> (<code>template.html</code>, <code>app.js</code>, <code>styles.css</code>) or the recipes in <code>guide/recipes/</code>. Do not edit <code>app/public/developer-guide/index.html</code>; it is generated.</li>
+      <li>Run <code>npm run guide:build</code> and commit the output. <code>npm test</code> then audits it: template compilation, colour contrast, no third-party hosts, navigation order and the privacy rules.</li>
+      <li>If the calculator's appearance changed, recapture the screenshots with <code>guide/capture.mjs</code>; the steps are at the top of that file.</li>
+    </ol>
+
+    <h3>Deploy</h3>
+    <ol>
+      <li><code>npm run app:install</code> and <code>npm run app:build</code>.</li>
+      <li>Copy the contents of <code>app/dist/</code> to the web server. This guide is inside it, at <code>developer-guide/</code>.</li>
+      <li>The build uses relative URLs only, so it works from any folder. It needs no server-side code. On Apache, <code>AddType application/wasm .wasm</code> in <code>.htaccess</code> lets browsers compile the module while it downloads; both pages work without it.</li>
+    </ol>
+  </section>
+
+  <footer class="dev-footer">
+    <p>
+      <a href="../" target="_blank" rel="noopener noreferrer">Live tool</a>
+      <a href="https://ref.gs1.org/standards/genspecs/" target="_blank" rel="noopener noreferrer">GS1 General Specifications</a>
+      <a href="#quick-reference" @click.prevent="go('quick-reference')">Quick reference</a>
+    </p>
+    <p>Checked against GS1 General Specifications Release {{ release }}, section 7.9. Open source under the Apache License 2.0. This guide works offline once it has been opened over HTTP.</p>
+  </footer>
+</main>
+
+<button v-show="showBackToTop" type="button" class="back-to-top" aria-label="Back to top" @click="backToTop">&uarr;</button>

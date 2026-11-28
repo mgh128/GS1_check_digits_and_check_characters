@@ -3,6 +3,7 @@
     <div id="corporateHead">
       <p id="headerTitle"><a href="/">{{ m.site }}</a></p>
       <p id="strapline">{{ m.strapline }}</p>
+      <a id="developerGuideLink" class="doc-link" :href="m.developerGuideUrl">{{ m.developerGuide }}</a>
     </div>
     <h1><span class="eyebrow">{{ m.eyebrow }}</span>{{ m.title }}</h1>
   </header>
@@ -29,7 +30,10 @@
     <ExplainAccordion :result="result" />
   </main>
 
-  <footer>{{ m.footer(release) }}</footer>
+  <footer>
+    {{ m.footer(release) }}
+    <a :href="m.developerGuideUrl">{{ m.developerGuide }}</a>
+  </footer>
 </template>
 
 <script>
