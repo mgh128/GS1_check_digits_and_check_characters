@@ -29,8 +29,9 @@ header { border-bottom: 1px solid var(--gs1-line); padding: 1rem 1.5rem; }
 #headerTitle { margin: 0; font-weight: 500; color: var(--gs1-blue); }
 #headerTitle a { color: inherit; text-decoration: none; }
 #strapline { margin: 0; color: var(--gs1-orange); font-size: 0.9rem; }
+.doc-links { margin-left: auto; display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .doc-link {
-  margin-left: auto; padding: 0.2rem 0.7rem; font-size: 0.9rem; font-weight: 500; text-decoration: none;
+  padding: 0.2rem 0.7rem; font-size: 0.9rem; font-weight: 500; text-decoration: none;
   color: var(--gs1-blue); background: #fff; border: 1px solid var(--gs1-line); border-radius: 4px;
 }
 .doc-link:hover { background: var(--gs1-tint); }
@@ -120,6 +121,7 @@ ul.cells .ch { display: block; font-size: 1rem; }
 ul.cells .val { display: block; font-size: 0.72rem; color: var(--gs1-grey); }
 ul.cells li.hit .val, ul.cells li.answer .val { color: var(--gs1-ink); }
 
+footer a { margin-left: 0.75rem; }
 footer { border-top: 1px solid var(--gs1-line); padding: 1rem 1.5rem; font-size: 0.9rem; color: var(--gs1-grey); }
 .entered { margin-top: 0.75rem; font-weight: 500; }
 .entered.ok { color: var(--ok); }

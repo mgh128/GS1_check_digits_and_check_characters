@@ -3,7 +3,10 @@
     <div id="corporateHead">
       <p id="headerTitle"><a href="/">{{ m.site }}</a></p>
       <p id="strapline">{{ m.strapline }}</p>
-      <a id="developerGuideLink" class="doc-link" :href="m.developerGuideUrl">{{ m.developerGuide }}</a>
+      <span class="doc-links">
+        <a id="userGuideLink" class="doc-link" :href="m.userGuideUrl">{{ m.userGuide }}</a>
+        <a id="developerGuideLink" class="doc-link" :href="m.developerGuideUrl">{{ m.developerGuide }}</a>
+      </span>
     </div>
     <h1><span class="eyebrow">{{ m.eyebrow }}</span>{{ m.title }}</h1>
   </header>
@@ -32,6 +35,7 @@
 
   <footer>
     {{ m.footer(release) }}
+    <a :href="m.userGuideUrl">{{ m.userGuide }}</a>
     <a :href="m.developerGuideUrl">{{ m.developerGuide }}</a>
   </footer>
 </template>

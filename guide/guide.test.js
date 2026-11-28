@@ -170,6 +170,8 @@ test('privacy: no personal identifiers, names or machine paths in anything deliv
   const files = [
     ...readdirSync(out, { recursive: true }).map((f) => join(out, f)),
     ...readdirSync(here, { recursive: true }).map((f) => join(here, f)),
+    join(root, 'app/public/user_guide.html'),
+    join(root, 'app/public/user-guide-sw.js'),
   ].filter((f) => /\.(html|js|mjs|css|json)$/.test(f) && !f.endsWith('guide.test.js') && !f.endsWith('vue.global.prod.js'));
   const banned = ['mgh' + '128', 'mh1' + '.eu', '/Us' + 'ers/', '/ho' + 'me/', 'C:\\\\Us' + 'ers', 'Harr' + 'ison', 'Wil' + 'de'];
   for (const file of files) {

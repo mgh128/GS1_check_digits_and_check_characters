@@ -1,0 +1,321 @@
+<header class="dev-header">
+  <button type="button" class="header-btn menu-btn" :aria-expanded="sidebarOpen ? 'true' : 'false'" aria-controls="sidebar" @click="sidebarOpen = !sidebarOpen">Menu</button>
+  <div class="brand">
+    <strong>GS1 check digit and check character calculator</strong>
+    <span>User guide &middot; GS1 General Specifications Release {{ release }}, section 7.9</span>
+  </div>
+  <a class="header-btn" href="./" target="_blank" rel="noopener noreferrer">Open the calculator</a>
+  <a class="header-btn optional" href="developer-guide/index.html" target="_blank" rel="noopener noreferrer">Developer guide</a>
+</header>
+
+<nav id="sidebar" class="sidebar" :class="{ open: sidebarOpen }" role="navigation" aria-label="Table of contents">
+  <div class="sidebar-links">
+    <a class="btn-ghost" href="./" target="_blank" rel="noopener noreferrer">Open the calculator</a>
+    <a class="btn-ghost" href="developer-guide/index.html" target="_blank" rel="noopener noreferrer">Developer guide</a>
+  </div>
+  <div class="search-box" role="search">
+    <input ref="searchBox" type="search" role="searchbox" v-model="search" autocomplete="off" placeholder="Search this guide" aria-label="Search this guide">
+    <button v-if="search" type="button" class="btn-ghost" @click="clearSearch">Clear</button>
+  </div>
+  <p class="hint">Press / to search, Esc to clear.</p>
+  <div class="search-results" role="region" aria-live="polite" aria-label="Search results">
+    <p v-if="search && !searchResults.length" class="hint">Nothing matches.</p>
+    <button v-for="(r, i) in searchResults" :key="i" type="button" class="search-result" @click="go(r.id)">
+      <span class="badge">{{ r.badge }}</span><span v-html="highlight(r.title)"></span>
+      <small v-html="highlight(r.text)"></small>
+    </button>
+  </div>
+  <p class="nav-group">In this guide</p>
+  <ul>
+    <li v-for="item in flatNav" :key="item.id">
+      <a class="nav-link" :class="{ active: isActive(item.id), sub: !item.top }" :href="'#' + item.id" :aria-current="isActive(item.id) ? 'true' : null" @click.prevent="go(item.id)">{{ item.title }}</a>
+    </li>
+  </ul>
+</nav>
+
+<main class="content-container">
+
+  <!-- ============================== Quick start ============================== -->
+  <section id="quick-start" class="card tint">
+    <button type="button" class="quick-header" :aria-expanded="quickOpen ? 'true' : 'false'" aria-controls="quick-body" @click="quickOpen = !quickOpen">
+      <h2>Quick start</h2>
+      <span class="tag">{{ quickOpen ? 'Hide' : 'Show' }}</span>
+    </button>
+    <div id="quick-body" class="quick-body" v-show="quickOpen">
+      <p class="lead">This calculator works out the check digit or check characters at the end of a GS1 key, and checks whether a complete key has the right ones. Choose what you want to check, type the value, and read the answer. To see how the answer was reached, open <strong>Explain this calculation</strong>.</p>
+      <p><a class="btn" href="./" target="_blank" rel="noopener noreferrer">Open the calculator &rarr;</a></p>
+      <div class="quick-grid">
+        <div>
+          <h4>Jump to</h4>
+          <ul>
+            <li><a href="#getting-started" @click.prevent="go('getting-started')">Your first check digit, in six steps</a></li>
+            <li><a href="#feature-verify" @click.prevent="go('feature-verify')">Verify a complete value</a></li>
+            <li><a href="#feature-explain" @click.prevent="go('feature-explain')">See how the answer was worked out</a></li>
+            <li><a href="#try-it" @click.prevent="go('try-it')">Try it yourself, on this page</a></li>
+            <li><a href="#faq" @click.prevent="go('faq')">Common questions</a></li>
+            <li><a href="#reference" @click.prevent="go('reference')">Quick reference</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>What you need</h4>
+          <ul>
+            <li>A current web browser, on a computer, tablet or phone.</li>
+            <li>The number or key you want to check.</li>
+            <li>Nothing else: no account, no installation, and nothing you type leaves your browser.</li>
+          </ul>
+          <h4>For developers</h4>
+          <p>To use these calculations in your own software, read the <a href="developer-guide/index.html" target="_blank" rel="noopener noreferrer">Developer guide</a>.</p>
+        </div>
+      </div>
+    </div>
+    <section-nav current="quick-start" @go="go"></section-nav>
+  </section>
+
+  <!-- ============================== Purpose ============================== -->
+  <section id="purpose" class="doc-section">
+    <h2>What this tool does</h2>
+    <p>Most GS1 identification keys end with a check digit: one extra digit worked out from all the others. When somebody mistypes or misreads a number, the check digit almost always stops matching, so the mistake is caught before it causes trouble. Two keys, the GMN and the HIDRI, use a pair of check characters for the same purpose.</p>
+    <p>This calculator does that working for you, following section 7.9 of the GS1 General Specifications.</p>
+
+    <annotated-shot name="01_landing_page" @open="openLightbox"></annotated-shot>
+
+    <h3>What you can do</h3>
+    <ul>
+      <li v-for="(line, i) in can" :key="i">{{ line }}</li>
+    </ul>
+
+    <div class="callout note">
+      <strong class="title">⚠️ Note</strong>
+      <p>The calculator checks arithmetic only. It cannot tell you who a number belongs to, or whether it is in use.</p>
+    </div>
+
+    <h3>The standards behind it</h3>
+    <ul>
+      <li><a href="https://ref.gs1.org/standards/genspecs/" target="_blank" rel="noopener noreferrer">GS1 General Specifications</a>: section 7.9 holds the calculations, and section 3 the layout of each key.</li>
+      <li><a href="https://www.gs1.org/standards/id-keys" target="_blank" rel="noopener noreferrer">GS1 identification keys</a>: what each key identifies.</li>
+    </ul>
+    <section-nav current="purpose" @go="go"></section-nav>
+  </section>
+
+  <!-- ============================== Getting started ============================== -->
+  <section id="getting-started" class="doc-section">
+    <h2>Getting started: your first check digit</h2>
+    <p>These six steps work out the check digit of a GTIN-13, the number under the barcode on most retail products. They take about a minute.</p>
+
+    <ol class="steps">
+      <li v-for="(s, i) in gettingStarted" :key="i" :id="'gs-step-' + (i + 1)" class="step-card">
+        <p class="progress">Step {{ i + 1 }} of {{ gettingStarted.length }}</p>
+        <p class="action" v-html="s.html"></p>
+        <annotated-shot v-if="s.shot" :name="s.shot" @open="openLightbox"></annotated-shot>
+        <p class="expected"><strong>What you should see:</strong> {{ s.expected }}</p>
+      </li>
+    </ol>
+
+    <div class="callout success">
+      <strong class="title">What's next?</strong>
+      <p>You have calculated a check digit. Next, <a href="#feature-verify" @click.prevent="go('feature-verify')">verify a complete value</a>, or <a href="#feature-explain" @click.prevent="go('feature-explain')">see how the answer was worked out</a>.</p>
+    </div>
+    <section-nav current="getting-started" @go="go"></section-nav>
+  </section>
+
+  <!-- ============================== Core features ============================== -->
+  <section id="core-features" class="doc-section">
+    <h2>Core features</h2>
+    <p>Each part below covers one thing the calculator does: what it is for, the steps, and what to watch for.</p>
+
+    <div v-for="f in features" :key="f.id" :id="f.id" class="feature">
+      <h3>{{ f.title }} <button type="button" class="link-btn no-print" @click="copyLink(f.id)">{{ copiedKey === 'link-' + f.id ? 'Link copied' : 'Copy link' }}</button></h3>
+      <p>{{ f.what }}</p>
+      <ol class="feature-steps">
+        <li v-for="(s, i) in f.steps" :key="i">
+          <span v-html="s.html"></span>
+          <annotated-shot v-if="s.shot" :name="s.shot" @open="openLightbox"></annotated-shot>
+        </li>
+      </ol>
+      <div v-for="(c, i) in f.callouts" :key="i" class="callout" :class="c.type">
+        <strong class="title">{{ c.title }}</strong>
+        <p v-html="c.html"></p>
+      </div>
+    </div>
+    <section-nav current="core-features" @go="go"></section-nav>
+  </section>
+
+  <!-- ============================== Advanced ============================== -->
+  <section id="advanced" class="doc-section">
+    <h2>Tips for regular users</h2>
+
+    <div v-for="t in tips" :key="t.id" :id="t.id" class="feature">
+      <h3>{{ t.title }} <button type="button" class="link-btn no-print" @click="copyLink(t.id)">{{ copiedKey === 'link-' + t.id ? 'Link copied' : 'Copy link' }}</button></h3>
+      <p v-html="t.html"></p>
+      <div v-if="t.shots.length" class="shot-row">
+        <annotated-shot v-for="name in t.shots" :key="name" :name="name" @open="openLightbox"></annotated-shot>
+      </div>
+      <div v-if="t.note" class="callout note">
+        <strong class="title">⚠️ Note</strong>
+        <p>{{ t.note }}</p>
+      </div>
+    </div>
+    <section-nav current="advanced" @go="go"></section-nav>
+  </section>
+
+  <!-- ============================== Try it ============================== -->
+  <section id="try-it" class="doc-section">
+    <h2>Try it yourself</h2>
+    <div class="callout">
+      <strong class="title">This is a simplified demo — visit the full tool for all features</strong>
+      <p>The demo below does the same calculation as the calculator, for the GS1 keys only. It has no explanation, no serial component box and no WebAssembly option.</p>
+    </div>
+
+    <div class="playground">
+      <div v-if="engineState === 'loading'" class="callout" role="status"><p>Loading the demo&hellip;</p></div>
+      <div v-if="engineState === 'error'" class="callout warning" role="alert">
+        <strong class="title">The demo did not load</strong>
+        <p>The rest of this guide is not affected. Use the full calculator, or reload this page while you are online.</p>
+      </div>
+      <div v-if="engineState === 'ready'">
+        <div class="field-row">
+          <div class="field">
+            <label for="demo-key">What do you want to check?</label>
+            <select id="demo-key" v-model="demoKey" @change="demoKeyChanged">
+              <option v-for="k in demoKeys" :key="k.id" :value="k.id">{{ k.label }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <span id="demo-mode-label" class="field-label">Mode</span>
+            <div class="pills" role="radiogroup" aria-labelledby="demo-mode-label">
+              <button type="button" class="pill" role="radio" :aria-checked="demoMode === 'calculate' ? 'true' : 'false'" @click="setDemoMode('calculate')">Calculate</button>
+              <button type="button" class="pill" role="radio" :aria-checked="demoMode === 'verify' ? 'true' : 'false'" @click="setDemoMode('verify')">Verify</button>
+            </div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field grow">
+            <label for="demo-input">{{ demoLabel }}</label>
+            <input id="demo-input" class="mono" type="text" v-model="demoInput" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="result-line" role="status" aria-live="polite">
+          <span v-if="!demoResult">Type a value to see the result.</span>
+          <span v-else-if="!demoResult.ok" class="status-badge-fail">{{ demoResult.text }}</span>
+          <template v-else>
+            <span v-if="demoResult.verify && demoResult.valid" class="status-badge-pass">Valid</span>
+            <span v-if="demoResult.verify && !demoResult.valid" class="status-badge-fail">Not valid. You entered {{ demoResult.supplied }}, but the calculation gives {{ demoResult.check }}.</span>
+            <span v-if="!demoResult.verify">{{ demoResult.pair ? 'Check character pair' : 'Check digit' }}: <strong class="big">{{ demoResult.check }}</strong></span>
+            <span>{{ demoResult.verify && !demoResult.valid ? 'Value with the correct check' : 'Complete value' }}: <span class="big">{{ demoResult.data }}<mark>{{ demoResult.check }}</mark>{{ demoResult.serial }}</span></span>
+          </template>
+        </div>
+      </div>
+      <p class="demo-links">
+        <a class="btn" href="./" target="_blank" rel="noopener noreferrer">Open Full Tool &rarr;</a>
+        <a class="btn-ghost" href="developer-guide/index.html#live-playground" target="_blank" rel="noopener noreferrer">Developer playground, with every step shown</a>
+      </p>
+    </div>
+    <section-nav current="try-it" @go="go"></section-nav>
+  </section>
+
+  <!-- ============================== FAQ ============================== -->
+  <section id="faq" class="doc-section">
+    <h2>Common questions</h2>
+    <div v-for="c in faqCategories" :key="c.name">
+      <h3>{{ c.name }}</h3>
+      <div v-for="f in c.items" :key="f.id" :id="f.id" class="faq-item">
+        <h4>{{ f.q }}</h4>
+        <p v-html="f.a"></p>
+      </div>
+    </div>
+    <section-nav current="faq" @go="go"></section-nav>
+  </section>
+
+  <!-- ============================== Reference ============================== -->
+  <section id="reference" class="doc-section">
+    <h2>Quick reference</h2>
+
+    <h3 id="reference-summary">At a glance <button type="button" class="link-btn no-print" @click="copyLink('reference-summary')">{{ copiedKey === 'link-reference-summary' ? 'Link copied' : 'Copy link' }}</button></h3>
+    <div class="data-table-wrapper tall">
+      <table class="data-table">
+        <thead><tr><th scope="col">What</th><th scope="col">How many</th><th scope="col">Details</th></tr></thead>
+        <tbody>
+          <tr v-for="row in summary" :key="row.what"><td>{{ row.what }}</td><td>{{ row.value }}</td><td>{{ row.detail }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="reference-keys">What to type for each key <button type="button" class="link-btn no-print" @click="copyLink('reference-keys')">{{ copiedKey === 'link-reference-keys' ? 'Link copied' : 'Copy link' }}</button></h3>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th scope="col">Key</th><th scope="col">Full name</th><th scope="col">Check</th><th scope="col">Type in Calculate mode</th><th scope="col">Type in Verify mode</th><th scope="col">Serial component</th></tr></thead>
+        <tbody>
+          <tr v-for="k in keyRows" :key="k.key"><td><strong>{{ k.key }}</strong></td><td>{{ k.title }}</td><td>{{ k.check }}</td><td>{{ k.calculate }}</td><td>{{ k.verify }}</td><td>{{ k.serial }}</td></tr>
+          <tr><td><strong>Standard check digit, any length</strong></td><td>Any number</td><td>One check digit, at the end</td><td>1 or more digits</td><td>2 or more digits</td><td>None</td></tr>
+          <tr><td><strong>Four-digit price/weight field</strong></td><td>Price or weight inside a barcode number</td><td>One check digit for the field</td><td>4 digits</td><td>5 digits</td><td>None</td></tr>
+          <tr><td><strong>Five-digit price/weight field</strong></td><td>Price or weight inside a barcode number</td><td>One check digit for the field</td><td>5 digits</td><td>6 digits</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Digits means 0 to 9 only. Characters means the 82 characters that GS1 keys allow: digits, capital and small letters, and <code>! " % &amp; ' ( ) * + , - . / : ; &lt; = &gt; ? _</code>.</p>
+
+    <h3 id="reference-messages">Messages and what to do <button type="button" class="link-btn no-print" @click="copyLink('reference-messages')">{{ copiedKey === 'link-reference-messages' ? 'Link copied' : 'Copy link' }}</button></h3>
+    <div class="data-table-wrapper tall">
+      <table class="data-table wide">
+        <thead><tr><th scope="col">Message</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead>
+        <tbody>
+          <tr v-for="m in messagesTable" :key="m.text"><td>{{ m.text }}</td><td>{{ m.meaning }}</td><td>{{ m.fix }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="reference-keyboard">Keyboard <button type="button" class="link-btn no-print" @click="copyLink('reference-keyboard')">{{ copiedKey === 'link-reference-keyboard' ? 'Link copied' : 'Copy link' }}</button></h3>
+    <div class="data-table-wrapper tall">
+      <table class="data-table">
+        <thead><tr><th scope="col">Keys</th><th scope="col">What they do</th></tr></thead>
+        <tbody>
+          <tr v-for="k in keyboard" :key="k.keys"><td>{{ k.keys }}</td><td>{{ k.does }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="reference-standards">Standards and further reading</h3>
+    <ul>
+      <li><a href="https://ref.gs1.org/standards/genspecs/" target="_blank" rel="noopener noreferrer">GS1 General Specifications</a>, Release {{ release }}, section 7.9: the source of every calculation here.</li>
+      <li><a href="https://www.gs1.org/standards/id-keys" target="_blank" rel="noopener noreferrer">GS1 identification keys</a>: an introduction to each key.</li>
+      <li><a href="developer-guide/index.html" target="_blank" rel="noopener noreferrer">Developer guide</a>: the same calculations as code, with test values.</li>
+    </ul>
+    <section-nav current="reference" @go="go"></section-nav>
+  </section>
+
+  <footer class="dev-footer">
+    <p>
+      <a href="./" target="_blank" rel="noopener noreferrer">Open the calculator</a>
+      <a href="developer-guide/index.html" target="_blank" rel="noopener noreferrer">Developer guide</a>
+      <a href="https://ref.gs1.org/standards/genspecs/" target="_blank" rel="noopener noreferrer">GS1 General Specifications</a>
+      <a href="#quick-start" @click.prevent="go('quick-start')">Quick start</a>
+    </p>
+    <p>Written for GS1 General Specifications Release {{ release }}, section 7.9. Open source under the Apache License 2.0. This guide works offline once it has been opened.</p>
+  </footer>
+</main>
+
+<div v-if="lightbox" class="lightbox" @click.self="closeLightbox">
+  <div ref="lightbox" class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-bar">
+      <strong id="lightbox-title">{{ lightboxShot.caption }}</strong>
+      <span class="count">{{ lightbox.index + 1 }} of {{ lightboxCount }}</span>
+      <button ref="lightboxClose" type="button" class="btn-ghost" @click="closeLightbox">Close</button>
+    </div>
+    <div class="lightbox-body" @click.self="closeLightbox">
+      <div class="shot-frame">
+        <img :src="lightboxShot.src" :alt="lightboxShot.alt">
+        <span v-for="a in lightboxShot.annotations" :key="'b' + a.label" class="ann-box" :style="{ left: a.box.xPct + '%', top: a.box.yPct + '%', width: a.box.wPct + '%', height: a.box.hPct + '%' }" aria-hidden="true"></span>
+        <span v-for="a in lightboxShot.annotations" :key="'c' + a.label" class="ann-circle" :style="{ left: a.xPct + '%', top: a.yPct + '%' }" aria-hidden="true">{{ a.label }}</span>
+      </div>
+    </div>
+    <ol class="ann-list">
+      <li v-for="a in lightboxShot.annotations" :key="a.label"><span class="ann-num" aria-hidden="true">{{ a.label }}</span> {{ a.desc }}</li>
+    </ol>
+    <div v-if="lightboxCount > 1" class="lightbox-nav">
+      <button type="button" class="btn-ghost" @click="stepLightbox(-1)">&larr; Previous</button>
+      <button type="button" class="btn-ghost" @click="stepLightbox(1)">Next &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<button v-show="showBackToTop && !lightbox" type="button" class="back-to-top" aria-label="Back to top" @click="backToTop">&uarr;</button>

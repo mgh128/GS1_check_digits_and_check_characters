@@ -5,12 +5,14 @@
     <span>Developer guide &middot; GS1 General Specifications Release {{ release }}, section 7.9</span>
   </div>
   <a class="header-btn" href="../" target="_blank" rel="noopener noreferrer">Live tool</a>
+  <a class="header-btn" href="../user_guide.html" target="_blank" rel="noopener noreferrer">User guide</a>
   <a class="header-btn optional" href="https://ref.gs1.org/standards/genspecs/" target="_blank" rel="noopener noreferrer">GS1 General Specifications</a>
 </header>
 
 <nav id="sidebar" class="sidebar" :class="{ open: sidebarOpen }" role="navigation" aria-label="Table of contents">
   <div class="sidebar-links">
     <a class="btn-ghost" href="../" target="_blank" rel="noopener noreferrer">Open the live tool</a>
+    <a class="btn-ghost" href="../user_guide.html" target="_blank" rel="noopener noreferrer">User guide</a>
   </div>
   <div class="search-box" role="search">
     <input ref="searchBox" type="search" role="searchbox" v-model="search" autocomplete="off" placeholder="Search the guide" aria-label="Search the guide">
@@ -92,6 +94,7 @@
         <button type="button" class="btn-load-pg" @click="go('test-vectors')">Test vectors</button>
         <button type="button" class="btn-load-pg" @click="go('methods-index')">Methods index</button>
         <button type="button" class="btn-load-pg" @click="go('troubleshooting-matrix')">Troubleshooting</button>
+        <a class="btn-ghost" href="../user_guide.html" target="_blank" rel="noopener noreferrer">User guide</a>
         <button type="button" class="btn-ghost" @click="copyAllCommands">{{ copiedKey === 'all' ? 'Copied' : 'Copy all reference commands' }}</button>
       </div>
     </div>
@@ -849,6 +852,7 @@ GMN: {
       <li>Edit the sources in <code>guide/src/</code> (<code>template.html</code>, <code>app.js</code>, <code>styles.css</code>) or the recipes in <code>guide/recipes/</code>. Do not edit <code>app/public/developer-guide/index.html</code>; it is generated.</li>
       <li>Run <code>npm run guide:build</code> and commit the output. <code>npm test</code> then audits it: template compilation, colour contrast, no third-party hosts, navigation order and the privacy rules.</li>
       <li>If the calculator's appearance changed, recapture the screenshots with <code>guide/capture.mjs</code>; the steps are at the top of that file.</li>
+      <li>The user guide, <code>user_guide.html</code>, is built by the same command from <code>guide/user/</code>. If the calculator's appearance or wording changed, update its text and recapture its screenshots with <code>guide/capture-user.mjs</code>, which also measures where the numbered markers go.</li>
     </ol>
 
     <h3>Deploy</h3>
@@ -862,6 +866,7 @@ GMN: {
   <footer class="dev-footer">
     <p>
       <a href="../" target="_blank" rel="noopener noreferrer">Live tool</a>
+      <a href="../user_guide.html" target="_blank" rel="noopener noreferrer">User guide</a>
       <a href="https://ref.gs1.org/standards/genspecs/" target="_blank" rel="noopener noreferrer">GS1 General Specifications</a>
       <a href="#quick-reference" @click.prevent="go('quick-reference')">Quick reference</a>
     </p>
