@@ -1,7 +1,9 @@
+<a class="skip-link" href="#main">Skip to main content</a>
+
 <header class="dev-header">
   <button type="button" class="header-btn menu-btn" :aria-expanded="sidebarOpen ? 'true' : 'false'" aria-controls="sidebar" @click="sidebarOpen = !sidebarOpen">Menu</button>
   <div class="brand">
-    <strong>GS1 check digit and check character calculator</strong>
+    <h1>GS1 check digit and check character calculator</h1>
     <span>User guide &middot; GS1 General Specifications Release {{ release }}, section 7.9</span>
   </div>
   <a class="header-btn" href="./" target="_blank" rel="noopener noreferrer">Open the calculator</a>
@@ -33,7 +35,7 @@
   </ul>
 </nav>
 
-<main class="content-container">
+<main id="main" class="content-container" tabindex="-1">
 
   <!-- ============================== Quick start ============================== -->
   <section id="quick-start" class="card tint">
@@ -46,7 +48,7 @@
       <p><a class="btn" href="./" target="_blank" rel="noopener noreferrer">Open the calculator &rarr;</a></p>
       <div class="quick-grid">
         <div>
-          <h4>Jump to</h4>
+          <h3 class="minor">Jump to</h3>
           <ul>
             <li><a href="#getting-started" @click.prevent="go('getting-started')">Your first check digit, in six steps</a></li>
             <li><a href="#feature-verify" @click.prevent="go('feature-verify')">Verify a complete value</a></li>
@@ -57,13 +59,13 @@
           </ul>
         </div>
         <div>
-          <h4>What you need</h4>
+          <h3 class="minor">What you need</h3>
           <ul>
             <li>A current web browser, on a computer, tablet or phone.</li>
             <li>The number or key you want to check.</li>
             <li>Nothing else: no account, no installation, and nothing you type leaves your browser.</li>
           </ul>
-          <h4>For developers</h4>
+          <h3 class="minor">For developers</h3>
           <p>To use these calculations in your own software, read the <a href="developer-guide/index.html" target="_blank" rel="noopener noreferrer">Developer guide</a>.</p>
         </div>
       </div>

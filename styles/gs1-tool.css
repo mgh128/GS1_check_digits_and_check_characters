@@ -1,0 +1,182 @@
+/*
+ * Page shell and form controls shared by the calculator (app/) and the
+ * WebAssembly demo page (wasm/demo/), in the layout of the tools on
+ * ref.gs1.org: corporate header with the GS1 logo, orange title banner,
+ * white cards on a pale blue page, centred footer.
+ *
+ * Everything here builds on https://ref.gs1.org/styles/base.css, which the
+ * pages link first: its palette (--gs1-color-*), its typeface and type scale,
+ * and its #corporateHead, #headerBlock, #logo and #strapline rules. When that
+ * file cannot be loaded, styles/gs1-base-fallback.css supplies the same rules.
+ *
+ * Written mobile first: the rules outside media queries are the layout for a
+ * narrow phone, and the min-width queries add to it.
+ *
+ * Accessibility notes, for whoever edits this:
+ *   - Text is at least 4.5:1 against its background, and the borders of
+ *     inputs at least 3:1. The pale border colour of the palette
+ *     (--gs1-color-ui-3) is used for decoration only, never as the only
+ *     boundary of a control.
+ *   - The title banner uses the palette's accessible orange, on which white
+ *     text reaches 4.6:1. On the brighter brand orange it would reach 3.2:1.
+ *   - Controls are at least 44 pixels tall, so they are easy to hit by touch.
+ *   - Focus is always a 3-pixel dark blue outline with a white halo, visible
+ *     on white, on the pale page and on the orange banner.
+ *
+ * @license Apache-2.0
+ */
+
+:root {
+  --tool-ok: var(--gs1-color-forest-accessible-dark-1);
+  --tool-ok-tint: var(--gs1-color-forest-accessible-light-2);
+  --tool-bad: var(--gs1-color-danger);
+  --tool-bad-dark: var(--gs1-color-danger-dark-2);
+  --tool-bad-tint: var(--gs1-color-danger-light-2);
+  --tool-link: var(--gs1-color-link-accessible-dark-1);
+  --tool-control-border: var(--gs1-color-ui-6);
+  --tool-radius: 4px;
+  --tool-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+html { scroll-padding-top: 1rem; }
+body {
+  background-color: var(--gs1-color-ui-1);
+  color: var(--gs1-color-ui-8);
+  overflow-wrap: break-word;
+}
+a { color: var(--tool-link); }
+a:hover { color: var(--gs1-color-blue); }
+:focus-visible {
+  outline: 3px solid var(--gs1-color-blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #ffffff;
+}
+.mono, code, pre { font-family: var(--tool-mono); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- skip link ---------- */
+.skip-link {
+  position: absolute; left: 0.5rem; top: 0.5rem; z-index: 100;
+  padding: 0.75rem 1rem; border-radius: var(--tool-radius);
+  background: var(--gs1-color-blue); color: #ffffff; font-weight: 500;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; color: #ffffff; }
+
+/* ---------- corporate header ---------- */
+#corporateHead {
+  height: auto; padding: 0.75rem 1rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem;
+  background-color: var(--gs1-color-ui-1); color: var(--gs1-color-ui-7);
+  border-bottom: 1px solid var(--gs1-color-ui-3);
+}
+.corp-brand { display: flex; align-items: center; gap: 0.9rem; min-width: 0; min-height: 44px; border-radius: var(--tool-radius); text-decoration: none; }
+.corp-brand:hover #headerTitle { text-decoration: underline; }
+#logo { display: block; float: none; width: 64px; height: auto; margin: 0; }
+#corporateHead #headerTitle {
+  position: static; top: auto; margin: 0;
+  font-size: 1.1rem; font-weight: 500; line-height: 1.2; color: var(--gs1-color-blue);
+}
+.corp-right { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; min-width: 0; }
+#strapline { display: none; position: static; top: auto; margin: 0; font-size: 0.95rem; text-align: right; color: var(--gs1-color-ui-7); }
+.header-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.icon-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0.5rem 0.8rem;
+  background: #ffffff; color: var(--gs1-color-blue);
+  border: 1px solid var(--gs1-color-blue); border-radius: var(--tool-radius);
+  font-size: 0.9rem; font-weight: 500; line-height: 1.2; text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.icon-btn:hover { background: var(--gs1-color-blue); color: #ffffff; }
+.icon-btn svg { flex: none; width: 16px; height: 16px; }
+
+/* ---------- orange title banner ---------- */
+#headerBlock {
+  padding: 1rem;
+  background-color: var(--gs1-color-orange-accessible); color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+#headerBlock h1#title { margin: 0 0 0.25rem; color: #ffffff; font-size: calc(1.3rem + 1.2vw); font-weight: 300; line-height: 1.2; }
+#headerBlock #subtitle { margin: 0; color: #ffffff; font-size: calc(0.95rem + 0.3vw); font-weight: 400; line-height: 1.3; }
+
+/* ---------- main, cards, footer ---------- */
+main.app-main { max-width: 1100px; margin: 1.25rem auto 2rem; padding: 0 1rem; }
+main.app-main:focus { outline: none; }
+.intro { max-width: 52rem; color: var(--gs1-color-ui-7); }
+.gs1-card {
+  min-width: 0; margin: 0 0 1.25rem; padding: 1rem;
+  background: #ffffff; border: 1px solid var(--gs1-color-ui-3); border-radius: var(--tool-radius);
+  box-shadow: 0 2px 8px rgba(0, 44, 108, 0.04);
+}
+footer.gs1-footer {
+  margin-top: 2rem; padding: 1.5rem 1rem; text-align: center; font-size: 0.9rem;
+  background-color: var(--gs1-color-ui-1); color: var(--gs1-color-ui-7);
+  border-top: 1px solid var(--gs1-color-ui-3);
+}
+footer.gs1-footer p { margin: 0 0 0.5rem; }
+footer.gs1-footer strong { color: var(--gs1-color-blue); }
+footer.gs1-footer ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; }
+footer.gs1-footer li { margin: 0; }
+footer.gs1-footer li a { display: inline-block; padding: 0.6rem 0.25rem; }
+
+/* ---------- form controls ---------- */
+label, legend { color: var(--gs1-color-blue); font-weight: 600; }
+.field > label, fieldset.choice > legend, .field-label {
+  display: block; margin-bottom: 6px; padding: 0;
+  font-size: 0.875rem; letter-spacing: 0.5px; text-transform: uppercase;
+}
+select, input[type="text"] {
+  width: 100%; min-height: 44px; padding: 10px 14px;
+  font-family: inherit; font-size: max(1rem, 16px); line-height: 1.3; font-variant-numeric: tabular-nums;
+  color: var(--gs1-color-ui-8); background-color: #ffffff;
+  border: 1px solid var(--tool-control-border); border-radius: var(--tool-radius);
+}
+input[type="text"].mono { font-family: var(--tool-mono); letter-spacing: 0.04em; }
+select:focus-visible, input[type="text"]:focus-visible { border-color: var(--gs1-color-blue); }
+button { font: inherit; cursor: pointer; }
+button.secondary, .btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.5rem 0.9rem;
+  background: #ffffff; color: var(--gs1-color-blue);
+  border: 1px solid var(--gs1-color-blue); border-radius: var(--tool-radius);
+  font-size: 0.9rem; font-weight: 500; line-height: 1.2;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+button.secondary:hover, .btn-secondary:hover { background: var(--gs1-color-blue); color: #ffffff; }
+.hint { margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--gs1-color-ui-7); }
+
+/* ---------- wider screens ---------- */
+@media (min-width: 600px) {
+  #corporateHead { padding: 0.75rem 2rem; min-height: 90px; flex-wrap: nowrap; }
+  #logo { width: 95px; }
+  #corporateHead #headerTitle { font-size: 1.25rem; }
+  .corp-brand { gap: 1.25rem; }
+  .corp-right { align-items: flex-end; }
+  #strapline { display: block; }
+  .header-actions { justify-content: flex-end; }
+  #headerBlock { padding: 1.25rem 2rem; }
+  main.app-main { margin-top: 2rem; padding: 0 1.5rem; }
+  .gs1-card { padding: 1.5rem; margin-bottom: 1.5rem; }
+  footer.gs1-footer { margin-top: 3rem; padding: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* Windows high contrast and similar modes replace colours, so boundaries drawn with backgrounds need real borders. */
+@media (forced-colors: active) {
+  #headerBlock { border-bottom: 2px solid CanvasText; }
+  .gs1-card, .icon-btn, button.secondary { border: 1px solid CanvasText; }
+  :focus-visible { outline: 3px solid Highlight; box-shadow: none; }
+}
+
+@media print {
+  body { background: #ffffff; }
+  .skip-link, .header-actions { display: none; }
+  #headerBlock { background: #ffffff; color: #000000; box-shadow: none; border-bottom: 2px solid #000000; }
+  #headerBlock h1#title, #headerBlock #subtitle { color: #000000; }
+  .gs1-card { box-shadow: none; break-inside: avoid; }
+}

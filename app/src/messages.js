@@ -3,7 +3,12 @@
  * added later by supplying another object of the same shape.
  */
 export const messages = {
+  skip: 'Skip to main content',
   site: 'ref.gs1.org',
+  siteUrl: 'https://ref.gs1.org/',
+  logoUrl: 'https://ref.gs1.org/logos/gs1logo.png',
+  logoAlt: 'GS1',
+  guidesNav: 'Guides',
   strapline: 'The Global Language of Business',
   eyebrow: 'GS1 General Specifications, section 7.9',
   title: 'Check digit and check character calculator',

@@ -9,16 +9,14 @@
  *
  *   /                    the calculator (app/dist), with user_guide.html and developer-guide/
  *   /wasm/demo/          the WebAssembly demo page
- *   /wasm/, /js/, /vectors/   the files the demo page loads, at the paths it expects
+ *   /wasm/, /js/, /vectors/, /styles/   the files the demo page loads, at the paths it expects
  *
- * Every URL in the build is relative, so the site works under any path. One
- * thing in the pages assumes ref.gs1.org and is adjusted here for other hosts:
- * the link to that site's own stylesheet, /styles/base.css, is dropped, so that
- * the pages do not make a request that can only fail.
+ * Every URL in the build is relative, so the site works under any path. The
+ * only absolute URLs are to ref.gs1.org, for the GS1 stylesheet and logo.
  *
  * @license Apache-2.0
  */
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,24 +41,11 @@ for (const file of [
   'js/gs1-check.js',
   'js/gs1-keys.js',
   'vectors/test-vectors.json',
+  'styles/gs1-base-fallback.css',
+  'styles/gs1-tool.css',
 ]) {
   mkdirSync(dirname(join(site, file)), { recursive: true });
   cpSync(join(root, file), join(site, file));
-}
-
-/** Replace `from` with `to` exactly once in a file of the site, or stop: the page has changed. */
-function replaceOnce(file, from, to) {
-  const path = join(site, file);
-  const text = readFileSync(path, 'utf8');
-  if (text.split(from).length !== 2) {
-    console.error(`${file}: expected exactly one "${from}". Update scripts/build-pages.mjs.`);
-    process.exit(1);
-  }
-  writeFileSync(path, text.replace(from, () => to));
-}
-
-for (const page of ['index.html', 'wasm/demo/index.html']) {
-  replaceOnce(page, '  <link href="/styles/base.css" rel="stylesheet">\n', '');
 }
 
 console.log(`Site assembled in _site/: calculator, user guide, developer guide and WebAssembly demo.`);

@@ -1,5 +1,5 @@
 <template>
-  <form class="panel" novalidate @submit.prevent>
+  <form class="panel gs1-card" novalidate @submit.prevent>
     <div class="field">
       <label for="preset">{{ m.presetLabel }}</label>
       <select id="preset" :value="preset" @change="$emit('update:preset', $event.target.value)">

@@ -1,17 +1,34 @@
 <template>
+  <a class="skip-link" href="#main">{{ m.skip }}</a>
+
   <header>
     <div id="corporateHead">
-      <p id="headerTitle"><a href="https://ref.gs1.org/">{{ m.site }}</a></p>
-      <p id="strapline">{{ m.strapline }}</p>
-      <span class="doc-links">
-        <a id="userGuideLink" class="doc-link" :href="m.userGuideUrl">{{ m.userGuide }}</a>
-        <a id="developerGuideLink" class="doc-link" :href="m.developerGuideUrl">{{ m.developerGuide }}</a>
-      </span>
+      <a class="corp-brand" :href="m.siteUrl">
+        <!-- The logo is served by ref.gs1.org. Offline, it is hidden and the site name beside it remains. -->
+        <img v-if="!logoFailed" id="logo" :src="m.logoUrl" :alt="m.logoAlt" width="95" height="79" @error="logoFailed = true">
+        <span id="headerTitle">{{ m.site }}</span>
+      </a>
+      <div class="corp-right">
+        <p id="strapline">{{ m.strapline }}</p>
+        <nav class="header-actions doc-links" :aria-label="m.guidesNav">
+          <a id="userGuideLink" class="icon-btn" :href="m.userGuideUrl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+            <span>{{ m.userGuide }}</span>
+          </a>
+          <a id="developerGuideLink" class="icon-btn" :href="m.developerGuideUrl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
+            <span>{{ m.developerGuide }}</span>
+          </a>
+        </nav>
+      </div>
     </div>
-    <h1><span class="eyebrow">{{ m.eyebrow }}</span>{{ m.title }}</h1>
+    <div id="headerBlock">
+      <h1 id="title">{{ m.title }}</h1>
+      <p id="subtitle">{{ m.eyebrow }}</p>
+    </div>
   </header>
 
-  <main>
+  <main id="main" class="app-main" tabindex="-1">
     <p class="intro">{{ m.intro }} <a :href="m.specUrl">{{ m.specLink }}</a></p>
 
     <div class="layout">
@@ -33,10 +50,14 @@
     <ExplainAccordion :result="result" />
   </main>
 
-  <footer>
-    {{ m.footer(release) }}
-    <a :href="m.userGuideUrl">{{ m.userGuide }}</a>
-    <a :href="m.developerGuideUrl">{{ m.developerGuide }}</a>
+  <footer class="gs1-footer">
+    <p><strong>{{ m.title }}</strong></p>
+    <p>{{ m.footer(release) }}</p>
+    <ul>
+      <li><a :href="m.userGuideUrl">{{ m.userGuide }}</a></li>
+      <li><a :href="m.developerGuideUrl">{{ m.developerGuide }}</a></li>
+      <li><a :href="m.specUrl">{{ m.specLink }}</a></li>
+    </ul>
   </footer>
 </template>
 
@@ -67,6 +88,7 @@ export default {
       /** 'idle', 'loading', 'ready' or 'failed' */
       wasmState: 'idle',
       wasmError: '',
+      logoFailed: false,
     };
   },
   computed: {

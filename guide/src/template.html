@@ -1,7 +1,9 @@
+<a class="skip-link" href="#main">Skip to main content</a>
+
 <header class="dev-header">
   <button type="button" class="header-btn menu-btn" :aria-expanded="sidebarOpen ? 'true' : 'false'" aria-controls="sidebar" @click="sidebarOpen = !sidebarOpen">Menu</button>
   <div class="brand">
-    <strong>GS1 check digit and check character tools</strong>
+    <h1>GS1 check digit and check character tools</h1>
     <span>Developer guide &middot; GS1 General Specifications Release {{ release }}, section 7.9</span>
   </div>
   <a class="header-btn" href="../" target="_blank" rel="noopener noreferrer">Live tool</a>
@@ -36,7 +38,7 @@
   </div>
 </nav>
 
-<main class="content-container">
+<main id="main" class="content-container" tabindex="-1">
 
   <div v-if="engineState === 'error'" class="callout warning" role="alert">
     <strong class="title">The engine did not load, so the playgrounds and the test runner are switched off</strong>
@@ -58,30 +60,30 @@
     <div id="quick-body" class="quick-body" v-show="quickOpen">
       <div class="quick-grid">
         <div>
-          <h4>Serve locally</h4>
+          <h3 class="minor">Serve locally</h3>
           <div class="cmd"><pre>{{ cheat.serve }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.serve, 'serve')">{{ copiedKey === 'serve' ? 'Copied' : 'Copy' }}</button></div>
           <p>Then open <code>{{ cheat.serveUrl }}</code>. ES modules and WebAssembly do not load from <code>file:</code> URLs.</p>
-          <h4>Test and build</h4>
+          <h3 class="minor">Test and build</h3>
           <div class="cmd"><pre>{{ cheat.test }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.test, 'test')">{{ copiedKey === 'test' ? 'Copied' : 'Copy' }}</button></div>
           <div class="cmd"><pre>{{ cheat.appBuild }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.appBuild, 'appBuild')">{{ copiedKey === 'appBuild' ? 'Copied' : 'Copy' }}</button></div>
           <div class="cmd"><pre>{{ cheat.guideBuild }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.guideBuild, 'guideBuild')">{{ copiedKey === 'guideBuild' ? 'Copied' : 'Copy' }}</button></div>
           <div class="cmd"><pre>{{ cheat.wasmBuild }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.wasmBuild, 'wasmBuild')">{{ copiedKey === 'wasmBuild' ? 'Copied' : 'Copy' }}</button></div>
         </div>
         <div>
-          <h4>API one-liners</h4>
+          <h3 class="minor">API one-liners</h3>
           <div class="cmd"><pre>{{ cheat.importEngine }}
 {{ cheat.callDigit }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.importEngine + '\n' + cheat.callDigit, 'engine')">{{ copiedKey === 'engine' ? 'Copied' : 'Copy' }}</button></div>
           <div class="cmd"><pre>{{ cheat.importKeys }}
 {{ cheat.callKey }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.importKeys + '\n' + cheat.callKey, 'keys')">{{ copiedKey === 'keys' ? 'Copied' : 'Copy' }}</button></div>
           <div class="cmd"><pre>{{ cheat.callWasm }}</pre><button type="button" class="btn-ghost" @click="copyOutput(cheat.callWasm, 'wasm')">{{ copiedKey === 'wasm' ? 'Copied' : 'Copy' }}</button></div>
-          <h4>Core patterns</h4>
+          <h3 class="minor">Core patterns</h3>
           <ul>
             <li v-for="p in patterns.slice(0, 3)" :key="p.name"><code>{{ p.source }}</code> {{ p.name }}</li>
           </ul>
           <p><a href="#regex-table" @click.prevent="go('regex-table')">All patterns and character sets</a></p>
         </div>
       </div>
-      <h4>Limits and defaults</h4>
+      <h3 class="minor">Limits and defaults</h3>
       <div class="data-table-wrapper tall">
         <table class="data-table">
           <thead><tr><th>Parameter</th><th>Value</th><th>Note</th></tr></thead>
@@ -155,7 +157,7 @@
           <tr><td>Engine and module tests</td><td>Node built-in test runner</td><td>Node {{ versions.node }}</td><td>Test</td><td><code>npm test</code> needs nothing installed.</td></tr>
           <tr><td>This guide</td><td>Vue global build, <code>js/vue.global.prod.js</code></td><td>{{ versions.vue }}</td><td>Run time (vendored)</td><td>Loaded with a plain script element; no build step and no network request outside this folder.</td></tr>
           <tr><td>This guide</td><td>Service worker, <code>sw.js</code></td><td>Cache name derived from the file contents</td><td>Run time</td><td>Caches the guide, the vendored Vue build and the engine copies for offline use.</td></tr>
-          <tr><td>Fonts</td><td>None bundled</td><td></td><td>Run time</td><td>On ref.gs1.org the site stylesheet <code>/styles/base.css</code> supplies the GS1 typeface. Elsewhere the pages fall back to Verdana.</td></tr>
+          <tr><td>Fonts</td><td>None bundled</td><td></td><td>Run time</td><td>The calculator and the WebAssembly demo link <code>https://ref.gs1.org/styles/base.css</code>, which supplies the GS1 palette, type scale and, on ref.gs1.org, the GS1 typeface. Elsewhere the typeface falls back to Verdana, and offline <code>styles/gs1-base-fallback.css</code> stands in for the whole file.</td></tr>
         </tbody>
       </table>
     </div>
@@ -370,7 +372,7 @@
     </div>
     <div class="data-table-wrapper">
       <table class="data-table wide">
-        <thead><tr><th>Group</th><th>Clause</th><th>Origin</th><th>Reference</th><th>Input</th><th>Expected</th><th>JavaScript</th><th>WebAssembly</th><th class="no-print"></th></tr></thead>
+        <thead><tr><th>Group</th><th>Clause</th><th>Origin</th><th>Reference</th><th>Input</th><th>Expected</th><th>JavaScript</th><th>WebAssembly</th><th class="no-print"><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>
           <tr v-for="(f, idx) in fixtures" :key="f.id">
             <td>{{ f.key ? 'keys / ' + f.key : f.group }}</td>
@@ -510,7 +512,7 @@
         </div>
         <div class="data-table-wrapper tall">
           <table class="data-table wide">
-            <thead><tr><th>Implementation</th><th>Call</th><th>Returns</th><th>Agrees</th><th class="no-print"></th></tr></thead>
+            <thead><tr><th>Implementation</th><th>Call</th><th>Returns</th><th>Agrees</th><th class="no-print"><span class="visually-hidden">Actions</span></th></tr></thead>
             <tbody>
               <tr><td>JavaScript engine</td><td class="mono">js/gs1-check.js</td><td class="mono">'{{ pgEval.check }}'</td><td><span class="status-badge-pass">reference</span></td><td class="no-print"><button type="button" class="btn-ghost" @click="copyOutput(pgEval.check, 'pgjs')">{{ copiedKey === 'pgjs' ? '&#10003; Copied' : 'Copy' }}</button></td></tr>
               <tr><td>WebAssembly wrapper</td><td class="mono">wasm/gs1-check-wasm.js</td><td class="mono">{{ pgEval.wasm === null ? 'module not loaded' : "'" + pgEval.wasm + "'" }}</td><td><span v-if="pgEval.wasm === null" class="status-badge-wait">not run</span><span v-else :class="pgEval.wasm === pgEval.check ? 'status-badge-pass' : 'status-badge-fail'">{{ pgEval.wasm === pgEval.check ? 'same' : 'DIFFERENT' }}</span></td><td class="no-print"><button v-if="pgEval.wasm !== null" type="button" class="btn-ghost" @click="copyOutput(pgEval.wasm, 'pgwasm')">{{ copiedKey === 'pgwasm' ? '&#10003; Copied' : 'Copy' }}</button></td></tr>
@@ -519,7 +521,7 @@
           </table>
         </div>
 
-        <h4>Step-by-step trace, from <code>{{ pgEval.kind === 'digit' ? 'explainCheckDigit' : pgEval.kind === 'pair' ? 'explainCheckCharacterPair' : pgEval.kind === 'price4' ? 'explainPriceWeightCheckDigit4' : 'explainPriceWeightCheckDigit5' }}</code> (section {{ pgEval.trace.section }})</h4>
+        <h3 class="minor">Step-by-step trace, from <code>{{ pgEval.kind === 'digit' ? 'explainCheckDigit' : pgEval.kind === 'pair' ? 'explainCheckCharacterPair' : pgEval.kind === 'price4' ? 'explainPriceWeightCheckDigit4' : 'explainPriceWeightCheckDigit5' }}</code> (section {{ pgEval.trace.section }})</h3>
         <div class="data-table-wrapper">
           <table class="data-table wide">
             <thead><tr><th v-for="c in pgColumns" :key="c[0]">{{ c[1] }}</th></tr></thead>
@@ -531,7 +533,7 @@
         </ol>
       </div>
 
-      <h4>Code for this state</h4>
+      <h3 class="minor">Code for this state</h3>
       <div class="code-block">
         <div class="code-bar"><span>JavaScript</span><button type="button" class="copy-on-dark" @click="copyOutput(pgSnippet, 'pgsnippet')">{{ copiedKey === 'pgsnippet' ? 'Copied' : 'Copy' }}</button></div>
         <pre>{{ pgSnippet }}</pre>
@@ -634,13 +636,15 @@
       <span class="count" role="status">{{ methodsShown.length }} shown</span>
     </div>
     <div v-for="m in methodsShown" :key="m.id" :id="m.id" class="method-card">
-      <div class="method-header" tabindex="0" role="button" :aria-expanded="openMethods[m.id] ? 'true' : 'false'" @click="toggleMethod(m.id)" @keydown.enter="toggleMethod(m.id)" @keydown.space.prevent="toggleMethod(m.id)">
-        <span class="chev" aria-hidden="true">{{ openMethods[m.id] ? '&#9662;' : '&#9656;' }}</span>
-        <span class="sig">{{ m.name }}</span>
-        <span class="tag">{{ m.scope }}</span>
-        <span class="tag">{{ m.category }}</span>
-        <span class="anchor">{{ m.file }}:L{{ m.start }}&ndash;{{ m.end }}</span>
-        <button type="button" class="btn-ghost no-print" @click.stop="copyOutput(m.signature, 'sig-' + m.id)">{{ copiedKey === 'sig-' + m.id ? 'Copied' : 'Copy signature' }}</button>
+      <div class="method-header">
+        <button type="button" class="method-toggle" :aria-expanded="openMethods[m.id] ? 'true' : 'false'" @click="toggleMethod(m.id)">
+          <span class="chev" aria-hidden="true">{{ openMethods[m.id] ? '&#9662;' : '&#9656;' }}</span>
+          <span class="sig">{{ m.name }}</span>
+          <span class="tag">{{ m.scope }}</span>
+          <span class="tag">{{ m.category }}</span>
+          <span class="anchor">{{ m.file }}:L{{ m.start }}&ndash;{{ m.end }}</span>
+        </button>
+        <button type="button" class="btn-ghost no-print" @click="copyOutput(m.signature, 'sig-' + m.id)">{{ copiedKey === 'sig-' + m.id ? 'Copied' : 'Copy signature' }}</button>
       </div>
       <div class="method-body" v-show="openMethods[m.id]">
         <pre>{{ m.signature }}</pre>

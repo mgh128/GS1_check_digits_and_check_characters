@@ -190,8 +190,6 @@ const shots = [
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, permissions: ['clipboard-read', 'clipboard-write'] });
 const page = await context.newPage();
-// Away from ref.gs1.org the site stylesheet is absent; block it so the capture does not wait for it.
-await page.route('**/styles/base.css', (route) => route.abort());
 
 const pad = 14;
 const out = {};
@@ -202,13 +200,19 @@ for (const shot of shots) {
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await page.waitForTimeout(250);
+  // Everything is measured in page coordinates, so it does not matter how far the page has scrolled.
+  const scroll = await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY, height: document.documentElement.scrollHeight }));
+  const pageBox = async (selector) => {
+    const b = await page.locator(selector).boundingBox();
+    if (!b) throw new Error(`${shot.name}: nothing matches ${selector}`);
+    return { x: b.x + scroll.x, y: b.y + scroll.y, width: b.width, height: b.height };
+  };
   let clip;
   if (shot.clip === 'viewport') {
-    clip = { x: 0, y: 0, width: 1440, height: 900 };
+    // The whole page, so that nothing the annotations point at is cut off.
+    clip = { x: 0, y: 0, width: 1440, height: scroll.height };
   } else {
-    const el = page.locator(shot.clip);
-    await el.scrollIntoViewIfNeeded();
-    const b = await el.boundingBox();
+    const b = await pageBox(shot.clip);
     const x = Math.max(0, b.x - pad);
     const y = Math.max(0, b.y - pad);
     clip = { x, y, width: Math.min(1440 - x, b.width + 2 * pad), height: b.height + 2 * pad };
@@ -216,8 +220,7 @@ for (const shot of shots) {
   const round = (n) => Math.round(n * 100) / 100;
   const annotations = [];
   for (const [selector, desc] of shot.marks) {
-    const b = await page.locator(selector).boundingBox();
-    if (!b) throw new Error(`${shot.name}: nothing matches ${selector}`);
+    const b = await pageBox(selector);
     annotations.push({
       label: annotations.length + 1,
       desc,
@@ -228,7 +231,7 @@ for (const shot of shots) {
       box: { xPct: round(((b.x - clip.x) / clip.width) * 100), yPct: round(((b.y - clip.y) / clip.height) * 100), wPct: round((b.width / clip.width) * 100), hPct: round((b.height / clip.height) * 100) },
     });
   }
-  await page.screenshot({ path: join(dir, `${shot.name}.png`), clip, fullPage: shot.clip !== 'viewport' });
+  await page.screenshot({ path: join(dir, `${shot.name}.png`), clip, fullPage: true });
   out[shot.name] = { alt: shot.alt, caption: shot.caption, width: Math.round(clip.width), height: Math.round(clip.height), annotations };
 }
 writeFileSync(join(dir, 'annotations.json'), `${JSON.stringify(out, null, 2)}\n`);

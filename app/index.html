@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GS1 check digit and check character calculator</title>
   <meta name="description" content="Calculate and verify GS1 check digits and check characters, exactly as defined in section 7.9 of the GS1 General Specifications, with a step-by-step explanation">
-  <!-- Present on ref.gs1.org; elsewhere this request fails harmlessly and the app's own stylesheet applies alone. -->
-  <link href="/styles/base.css" rel="stylesheet">
+  <meta name="theme-color" content="#002c6c">
+  <!-- The GS1 stylesheet as hosted on ref.gs1.org. If it cannot be loaded, the copy bundled with the app (styles/gs1-base-fallback.css) applies. -->
+  <link href="https://ref.gs1.org/styles/base.css" rel="stylesheet">
 </head>
 <body>
   <div id="app"></div>
+  <noscript><p style="margin: 1rem; padding: 1rem; background: #fff; border-left: 5px solid #ba1b23; font-family: Verdana, sans-serif;">This calculator needs JavaScript. JavaScript is switched off in this browser, or something is blocking it.</p></noscript>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -69,7 +69,8 @@ test('user guide: sections are present, in order, and match the sidebar', () => 
   assert.ok(positions.every((p) => p !== -1));
   assert.deepEqual([...positions].sort((a, b) => a - b), positions);
   for (const id of ids) assert.ok(template.includes(`<section-nav current="${id}"`), `${id} has previous and next links`);
-  assert.match(components, /<nav class="section-nav no-print" aria-label="Guide navigation">/);
+  // Each one is named after its section, so that the eight navigation landmarks can be told apart.
+  assert.match(components, /<nav class="section-nav no-print" :aria-label="'Guide navigation, from ' \+ title">/);
 });
 
 test('user guide: getting started has five to seven steps, each one short action with an expected result', () => {

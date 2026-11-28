@@ -16,7 +16,7 @@
 </figure>
 </script>
 <script type="text/x-template" id="section-nav-template">
-<nav class="section-nav no-print" aria-label="Guide navigation">
+<nav class="section-nav no-print" :aria-label="'Guide navigation, from ' + title">
   <a v-if="previous" class="btn-ghost" :href="'#' + previous.id" @click.prevent="go(previous.id)">&larr; Previous: {{ previous.title }}</a>
   <span v-else></span>
   <a v-if="next" class="btn" :href="'#' + next.id" @click.prevent="go(next.id)">Next: {{ next.title }} &rarr;</a>
