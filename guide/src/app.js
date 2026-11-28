@@ -276,6 +276,7 @@
           { selector: 'section.result', directive: 'v-if / v-else on result', event: '', handler: 'ResultPanel; aria-live="polite"' },
           { selector: 'Copy button', directive: '@click', event: '', handler: 'ResultPanel.copy(): navigator.clipboard.writeText(result.complete)' },
           { selector: 'details.explain', directive: ':open + @toggle', event: '', handler: 'ExplainAccordion.open; <component :is="explainer">' },
+          { selector: 'a#userGuideLink', directive: ':href', event: '', handler: 'messages.userGuideUrl' },
           { selector: 'a#developerGuideLink', directive: ':href', event: '', handler: 'messages.developerGuideUrl' },
         ],
         screens: [

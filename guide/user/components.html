@@ -1,0 +1,24 @@
+<script type="text/x-template" id="annotated-shot-template">
+<figure class="shot" :style="{ maxWidth: shot.width + 'px' }">
+  <div class="shot-frame">
+    <button type="button" class="shot-open" :aria-label="'Enlarge screenshot: ' + shot.alt" @click="open">
+      <img :src="shot.src" :alt="shot.alt" :width="shot.width" :height="shot.height" loading="lazy">
+    </button>
+    <span v-for="a in shot.annotations" :key="'b' + a.label" class="ann-box" :style="boxStyle(a)" aria-hidden="true"></span>
+    <span v-for="a in shot.annotations" :key="'c' + a.label" class="ann-circle" :style="circleStyle(a)" aria-hidden="true">{{ a.label }}</span>
+  </div>
+  <figcaption>
+    <strong>{{ shot.caption }}</strong>
+    <ol class="ann-list">
+      <li v-for="a in shot.annotations" :key="a.label"><span class="ann-num" aria-hidden="true">{{ a.label }}</span> {{ a.desc }}</li>
+    </ol>
+  </figcaption>
+</figure>
+</script>
+<script type="text/x-template" id="section-nav-template">
+<nav class="section-nav no-print" aria-label="Guide navigation">
+  <a v-if="previous" class="btn-ghost" :href="'#' + previous.id" @click.prevent="go(previous.id)">&larr; Previous: {{ previous.title }}</a>
+  <span v-else></span>
+  <a v-if="next" class="btn" :href="'#' + next.id" @click.prevent="go(next.id)">Next: {{ next.title }} &rarr;</a>
+</nav>
+</script>

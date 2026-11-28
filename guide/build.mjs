@@ -1,8 +1,9 @@
 /**
- * Builds the developer guide into app/public/developer-guide/.
+ * Builds the developer guide into app/public/developer-guide/ and the user
+ * guide into app/public/user_guide.html.
  *
- *   node guide/build.mjs           write the guide
- *   node guide/build.mjs --check   exit 1 if the committed guide is out of date
+ *   node guide/build.mjs           write both guides
+ *   node guide/build.mjs --check   exit 1 if a committed guide is out of date
  *
  * The guide is one HTML file assembled from guide/src/ (styles, template and
  * Vue options). Everything that could drift from the code is generated here
@@ -255,12 +256,49 @@ const sw = text('guide/src/sw.js')
   .replace('__ASSETS__', JSON.stringify(['./', ...[...files.keys()].map((n) => `./${n}`)]));
 files.set('sw.js', Buffer.from(sw));
 
+/* ------------------------------------------------------------------ */
+/* User guide                                                         */
+/* ------------------------------------------------------------------ */
+
+/*
+ * One file, app/public/user_guide.html, next to the calculator. It shares the developer guide's
+ * stylesheet, Vue build and engine files, so it adds no second copy of any of them.
+ */
+const annotations = JSON.parse(text('guide/user/screenshots/annotations.json'));
+const shots = {};
+for (const [name, shot] of Object.entries(annotations)) {
+  shots[name] = { ...shot, src: `data:image/png;base64,${read(`guide/user/screenshots/${name}.png`).toString('base64')}` };
+}
+const userData = {
+  release: gs1.GENSPECS_RELEASE,
+  keys: GS1_KEYS,
+  vectors: { keys: data.vectors.keys },
+  shots,
+};
+const userHtml = text('guide/user/shell.html')
+  .replace('/*__STYLES__*/', () => text('guide/src/styles.css') + text('guide/user/styles.css'))
+  .replace('<!--__TEMPLATE__-->', () => text('guide/user/template.html'))
+  .replace('<!--__COMPONENTS__-->', () => text('guide/user/components.html'))
+  .replace('/*__GUIDE_DATA__*/', () => `window.GUIDE_DATA = ${JSON.stringify(userData).replace(/</g, '\\u003c')};`)
+  .replace('/*__APP__*/', () => text('guide/user/app.js'));
+const userAssets = ['developer-guide/js/vue.global.prod.js', 'developer-guide/js/gs1-check.js', 'developer-guide/js/gs1-keys.js'];
+const userVersion = createHash('sha256').update(userHtml);
+for (const name of userAssets) userVersion.update(name).update(files.get(name.replace('developer-guide/', '')));
+const userSw = text('guide/user/sw.js')
+  .replace('__CACHE_VERSION__', userVersion.digest('hex').slice(0, 12))
+  .replace('__ASSETS__', JSON.stringify(['./user_guide.html', ...userAssets.map((n) => `./${n}`)]));
+
+/* Every generated file, by its path under app/public/. */
+const outputs = new Map([...files].map(([name, bytes]) => [`developer-guide/${name}`, bytes]));
+outputs.set('user_guide.html', Buffer.from(userHtml));
+outputs.set('user-guide-sw.js', Buffer.from(userSw));
+
 let stale = 0;
-for (const [name, bytes] of files) {
-  const target = join(out, name);
+for (const [name, bytes] of outputs) {
+  const target = join(root, 'app/public', name);
   if (check) {
     if (!existsSync(target) || !readFileSync(target).equals(bytes)) {
-      console.error(`out of date: app/public/developer-guide/${name}`);
+      console.error(`out of date: app/public/${name}`);
       stale++;
     }
   } else {
@@ -273,7 +311,8 @@ if (check) {
     console.error('Run "npm run guide:build" and commit the result.');
     process.exit(1);
   }
-  console.log('Developer guide is up to date.');
+  console.log('Developer guide and user guide are up to date.');
 } else {
   console.log(`Developer guide written: ${methods.length} methods indexed, ${Object.keys(screenshots).length} screenshots, index.html ${(html.length / 1024).toFixed(0)} KB.`);
+  console.log(`User guide written: ${Object.keys(shots).length} annotated screenshots, user_guide.html ${(userHtml.length / 1024).toFixed(0)} KB.`);
 }

@@ -1,0 +1,77 @@
+
+/* ================= user guide additions (guide/user/styles.css) ================= */
+.lead { font-size: 1.05rem; }
+.nav-link.sub { padding-left: 1.4rem; font-size: 0.86rem; }
+.field-label { font-weight: 600; color: #002c6c; }
+.field .pills { margin: 0; }
+.card.tint a.btn, .card.tint a.btn:hover { color: #ffffff; }
+
+.callout.tip { background: #f0fdf4; border-left-color: #0284c7; color: #0c4a6e !important; }
+.callout.tip strong.title { color: #0c4a6e; }
+.callout.note { background: #fffbeb; border-left-color: #b45309; color: #451a03 !important; }
+.callout.note strong.title { color: #78350f; }
+.callout.remember { background: #eef4ff; border-left-color: #002c6c; color: #0f172a !important; }
+
+/* ---------- steps ---------- */
+.steps { list-style: none; margin: 0 0 1.25rem; padding: 0; }
+.step-card { border: 1px solid #c4d7ed; border-left: 4px solid #002c6c; border-radius: 6px; padding: 0.9rem 1.1rem; margin: 0 0 1rem; background: #ffffff; }
+.step-card .progress { display: inline-block; margin: 0 0 0.5rem; padding: 0.05rem 0.6rem; border-radius: 999px; background: #002c6c; color: #ffffff; font-size: 0.8rem; font-weight: 700; }
+.step-card .action { font-size: 1.05rem; margin-bottom: 0.7rem; }
+.step-card .expected { margin: 0; padding: 0.45rem 0.7rem; background: #f0f5fa; color: #0f172a; border-radius: 4px; font-size: 0.93rem; }
+.step-card .expected strong { color: #002c6c; }
+.feature { margin-bottom: 2rem; }
+.feature-steps > li { margin-bottom: 0.6rem; padding-left: 0.2rem; }
+.feature-steps .shot { margin-top: 0.7rem; }
+.link-btn { font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 4px; background: #ffffff; color: #002c6c; border: 1px solid #c4d7ed; vertical-align: middle; }
+.link-btn:hover { background: #f0f5fa; border-color: #002c6c; }
+.faq-item { border: 1px solid #c4d7ed; border-radius: 6px; padding: 0.7rem 1rem; margin: 0 0 0.7rem; background: #ffffff; }
+.faq-item h4 { margin: 0 0 0.3rem; }
+.faq-item p { margin: 0; }
+.demo-links { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 1rem 0 0; }
+
+.section-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; margin-top: 1.5rem; padding-top: 0.9rem; border-top: 1px solid #c4d7ed; }
+
+/* ---------- annotated screenshots ---------- */
+.shot { margin: 0 0 1rem; width: 100%; border: 1px solid #c4d7ed; border-radius: 6px; background: #ffffff; }
+.shot-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+.shot-row .shot { flex: 1 1 22rem; }
+.shot-frame { position: relative; display: block; line-height: 0; }
+.shot-open { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: zoom-in; border-radius: 6px 6px 0 0; overflow: hidden; }
+.shot-open img { display: block; width: 100%; height: auto; }
+.ann-box { position: absolute; border: 2px dashed #002c6c; background: rgba(0, 44, 108, 0.08); border-radius: 4px; pointer-events: none; }
+.ann-circle {
+  position: absolute; width: 28px; height: 28px; margin: -23px 0 0 -7px; border-radius: 50%; pointer-events: none;
+  background: #f26334; color: #ffffff; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  font-size: 14px; font-weight: 700; line-height: 24px; text-align: center;
+  text-shadow: 0 0 2px #7c2d12, 0 0 2px #7c2d12;
+}
+.shot figcaption { padding: 0.6rem 0.9rem 0.7rem; border-top: 1px solid #c4d7ed; font-size: 0.92rem; color: #0f172a; line-height: 1.5; }
+.shot figcaption strong { color: #002c6c; }
+.ann-list { list-style: none; margin: 0.35rem 0 0; padding: 0; }
+.ann-list li { display: flex; gap: 0.5rem; align-items: baseline; margin: 0 0 0.2rem; }
+.ann-num { flex: none; display: inline-block; width: 1.45rem; height: 1.45rem; line-height: 1.45rem; text-align: center; border-radius: 50%; background: #7c2d12; color: #ffffff; font-size: 0.8rem; font-weight: 700; }
+
+/* ---------- lightbox ---------- */
+.lightbox { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(15, 23, 42, 0.82); }
+.lightbox-dialog { display: flex; flex-direction: column; max-width: 100%; max-height: 100%; overflow: auto; background: #ffffff; color: #0f172a; border-radius: 8px; padding: 0.9rem 1rem 1rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+.lightbox-bar { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.7rem; }
+.lightbox-bar strong { color: #002c6c; margin-right: auto; }
+.lightbox-body { text-align: center; }
+.lightbox-body .shot-frame { display: inline-block; border: 1px solid #c4d7ed; }
+.lightbox-body img { display: block; width: auto; height: auto; max-width: min(92vw, 1400px); max-height: 62vh; }
+.lightbox-dialog .ann-list { margin-top: 0.7rem; font-size: 0.92rem; }
+.lightbox-nav { display: flex; justify-content: space-between; gap: 0.6rem; margin-top: 0.7rem; }
+
+@media (max-width: 900px) {
+  .ann-circle { width: 20px; height: 20px; margin: -16px 0 0 -6px; font-size: 11px; line-height: 16px; }
+  .lightbox-body img { max-width: 100%; }
+}
+
+@media print {
+  .lightbox, .link-btn, .section-nav, .demo-links { display: none !important; }
+  .shot, .step-card, .faq-item, .feature-steps > li { break-inside: avoid; }
+  .shot { max-width: 100% !important; }
+  .ann-circle, .ann-num, .ann-box, .step-card .progress { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* On paper the numbered list under each screenshot serves as its footnotes. */
+  .shot figcaption { border-top: 1px solid #000000; }
+}
