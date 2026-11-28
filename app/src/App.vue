@@ -1,7 +1,7 @@
 <template>
   <header>
     <div id="corporateHead">
-      <p id="headerTitle"><a href="/">{{ m.site }}</a></p>
+      <p id="headerTitle"><a href="https://ref.gs1.org/">{{ m.site }}</a></p>
       <p id="strapline">{{ m.strapline }}</p>
       <span class="doc-links">
         <a id="userGuideLink" class="doc-link" :href="m.userGuideUrl">{{ m.userGuide }}</a>
