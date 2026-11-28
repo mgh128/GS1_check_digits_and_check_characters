@@ -34,6 +34,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # The same site with .htaccess added, as a download for an Apache server.
+      # See deploy/apache/README.md.
+      - run: npm run apache:build
+      - run: npm run apache:package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apache-site
+          path: gs1-check-digits-apache.tar.gz
+          if-no-files-found: error
 
   deploy:
     needs: build

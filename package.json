@@ -23,7 +23,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test js/*.test.js wasm/*.test.js guide/*.test.js styles/*.test.js",
+    "test": "node --test js/*.test.js wasm/*.test.js guide/*.test.js styles/*.test.js deploy/*.test.js",
     "build:wasm": "cargo build --manifest-path wasm/Cargo.toml --release --target wasm32-unknown-unknown && cp wasm/target/wasm32-unknown-unknown/release/gs1_check.wasm wasm/gs1-check.wasm",
     "test:rust": "cargo test --manifest-path wasm/Cargo.toml",
     "serve": "python3 -m http.server 8080",
@@ -33,6 +33,8 @@
     "app:dev": "npm --prefix app run dev",
     "app:test": "npm --prefix app test",
     "app:build": "npm --prefix app run build",
-    "pages:build": "node scripts/build-pages.mjs"
+    "pages:build": "node scripts/build-pages.mjs",
+    "apache:build": "node scripts/build-pages.mjs --apache",
+    "apache:package": "tar -czf gs1-check-digits-apache.tar.gz -C _site ."
   }
 }

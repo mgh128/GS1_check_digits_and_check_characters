@@ -1,9 +1,10 @@
 /**
- * Assembles the static site that GitHub Pages serves into _site/.
+ * Assembles the static site into _site/, for GitHub Pages or for a web server.
  *
  *   npm run app:install
  *   npm run app:build
- *   npm run pages:build
+ *   npm run pages:build       for GitHub Pages
+ *   npm run apache:build      the same site plus .htaccess, for an Apache 2.x server
  *
  * Layout of the site:
  *
@@ -48,4 +49,9 @@ for (const file of [
   cpSync(join(root, file), join(site, file));
 }
 
-console.log(`Site assembled in _site/: calculator, user guide, developer guide and WebAssembly demo.`);
+// With --apache, add the server settings (media type for WebAssembly, caching,
+// compression, security headers). See deploy/apache/README.md.
+const apache = process.argv.includes('--apache');
+if (apache) cpSync(join(root, 'deploy/apache/htaccess'), join(site, '.htaccess'));
+
+console.log(`Site assembled in _site/: calculator, user guide, developer guide and WebAssembly demo${apache ? ', with .htaccess for Apache' : ''}.`);

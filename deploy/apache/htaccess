@@ -1,0 +1,82 @@
+# Apache 2.x settings for the GS1 check digit and check character calculator.
+#
+# "npm run apache:build" copies this file to _site/.htaccess. Upload the whole
+# of _site/ (including .htaccess, which file managers often hide) to the folder
+# the site is served from. Every URL in the site is relative, so the folder can
+# have any name and sit at any depth.
+#
+# Every directive below is in the "FileInfo" override class, so the server needs
+# no more than "AllowOverride FileInfo" for that folder. Each block is wrapped in
+# <IfModule>, so a module that is not loaded switches its block off instead of
+# causing a 500 error. deploy/apache/README.md lists what each block does and
+# how to check it.
+#
+# License: Apache-2.0
+
+AddDefaultCharset utf-8
+
+# Apache adds "-gzip" to the ETag of a compressed response and then fails to
+# recognise it when the browser sends it back, so nothing is ever answered with
+# "304 Not Modified". Without ETags, browsers revalidate by date, which works.
+FileETag None
+
+# ---------- media types ----------
+# Browsers compile WebAssembly while it downloads only when it arrives as
+# application/wasm. Older Apache packages do not know the .wasm extension.
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType text/javascript .js .mjs
+  AddType application/json .json
+  AddType text/css .css
+  AddCharset utf-8 .html .css .js .mjs .json
+</IfModule>
+
+# ---------- compression ----------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/wasm image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+  # ---------- caching ----------
+  # Pages, service workers and everything else: always ask the server whether
+  # there is a newer copy. Unchanged files are answered with a short "304".
+  Header set Cache-Control "no-cache"
+
+  # Files whose name contains a hash of their content (assets/index-AbC123xy.js)
+  # never change, so browsers may keep them for a year without asking.
+  <IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "/assets/[^/]+-[A-Za-z0-9_-]{8,}\.(?:js|css|wasm)$" gs1_immutable
+    Header set Cache-Control "public, max-age=31536000, immutable" env=gs1_immutable
+  </IfModule>
+
+  # A compressed and an uncompressed copy must not be mixed up by caches.
+  <FilesMatch "\.(?:html|css|js|mjs|json|wasm)$">
+    Header append Vary "Accept-Encoding"
+  </FilesMatch>
+
+  # ---------- security headers ----------
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+
+  # Content Security Policy. The site talks to its own folder, to ref.gs1.org
+  # (stylesheet, palette and logo) and to cloud.typography.com, from which the
+  # ref.gs1.org stylesheet loads the GS1 typeface. That font service answers
+  # only for the hosts its licence names; elsewhere the pages use the next
+  # typeface in the list.
+  #   script-src  'unsafe-inline' and 'unsafe-eval' are for the two guides, which
+  #               are single files with inline scripts and compile their Vue
+  #               templates in the browser. 'wasm-unsafe-eval' lets the page
+  #               compile the WebAssembly module.
+  #   style-src   'unsafe-inline' is for the guides' inline stylesheet.
+  #   img-src     data: is for the screenshots embedded in the guides.
+  #   manifest-src data: is for the user guide's inline web app manifest.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://ref.gs1.org https://cloud.typography.com; img-src 'self' data: https://ref.gs1.org; font-src 'self' data: https://ref.gs1.org https://cloud.typography.com; connect-src 'self'; worker-src 'self'; manifest-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+
+  # Strict-Transport-Security applies to the whole host, not to one folder, so
+  # it belongs in the server or virtual host configuration. If the host is
+  # reachable over HTTPS only, this is the line to add there:
+  #   Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
