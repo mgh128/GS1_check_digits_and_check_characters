@@ -173,10 +173,17 @@ test('privacy: no personal identifiers, names or machine paths in anything deliv
     join(root, 'app/public/user_guide.html'),
     join(root, 'app/public/user-guide-sw.js'),
   ].filter((f) => /\.(html|js|mjs|css|json)$/.test(f) && !f.endsWith('guide.test.js') && !f.endsWith('vue.global.prod.js'));
-  const banned = ['mgh' + '128', 'mh1' + '.eu', '/Us' + 'ers/', '/ho' + 'me/', 'C:\\\\Us' + 'ers', 'Harr' + 'ison', 'Wil' + 'de'];
+  const banned = ['mgh' + '128', '/Us' + 'ers/', '/ho' + 'me/', 'C:\\\\Us' + 'ers', 'Harr' + 'ison', 'Wil' + 'de'];
+  // The only hosts the guides may name. Anything else, in a URL or written bare, fails.
+  const allowedHosts = new Set(['ref.gs1.org', 'www.gs1.org', 'gs1.org', 'example.org', 'example.com', 'localhost', '127.0.0.1']);
+  const inUrl = /(?:https?:)?\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)+)/g;
+  const bare = /(?<![\w.\/-])((?:[a-z0-9-]+\.)+(?:eu|com|org|net|io|dev|uk|de|info|me|co|app))(?![\w-])/g;
   for (const file of files) {
     const text = readFileSync(file, 'utf8').toLowerCase();
     for (const word of banned) assert.ok(!text.includes(word.toLowerCase()), `${file} contains ${word}`);
+    for (const pattern of [inUrl, bare]) {
+      for (const match of text.matchAll(pattern)) assert.ok(allowedHosts.has(match[1]), `${file} names the host ${match[1]}, which is not on the list of allowed hosts`);
+    }
   }
 });
 
