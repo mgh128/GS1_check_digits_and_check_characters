@@ -1,58 +1,43 @@
 /*
- * Fallback styling for use outside ref.gs1.org. On ref.gs1.org the site's own
- * /styles/base.css loads first and supplies the GS1 typeface; the rules below
- * use the same palette so the page looks at home in both places.
+ * Rules that only the WebAssembly demo page needs. The page shell and the
+ * form controls are in ../../styles/gs1-tool.css, shared with the calculator;
+ * the palette and type scale come from the GS1 stylesheet hosted on
+ * ref.gs1.org, with a local fallback.
+ *
+ * Mobile first: wide tables and code samples scroll inside their own box,
+ * never the page, and the form is one column until there is room for two.
  */
-:root {
-  --gs1-blue: #002c6c;
-  --gs1-orange: #cd3c0d;
-  --gs1-link: #00799e;
-  --gs1-ink: #262626;
-  --gs1-line: #c4d7ed;
-  --gs1-tint: #f0f5fa;
-  --ok: #1b6e3c;
-  --bad: #ba1b23;
-  font-family: "Gotham SSm A", "Gotham SSm B", Verdana, sans-serif;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.625;
-  color: var(--gs1-ink);
+h2 { margin: 2.5rem 0 1rem; }
+h3 { margin: 1.75rem 0 0.75rem; }
+code, pre, .mono { font-size: 0.9em; }
+code { overflow-wrap: anywhere; }
+pre {
+  margin: 0 0 1em; padding: 1rem; overflow-x: auto; line-height: 1.5;
+  background: #ffffff; color: var(--gs1-color-ui-8);
+  border: 1px solid var(--gs1-color-ui-3); border-left: 5px solid var(--gs1-color-blue); border-radius: var(--tool-radius);
 }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: #fff; }
-header { border-bottom: 1px solid var(--gs1-line); padding: 1rem 1.5rem; }
-#corporateHead { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-#headerTitle { margin: 0; font-weight: 500; color: var(--gs1-blue); }
-#headerTitle a { color: inherit; text-decoration: none; }
-#strapline { margin: 0; color: var(--gs1-orange); font-size: 0.9rem; }
-h1, h2, h3 { color: var(--gs1-blue); font-weight: 400; line-height: 1.2; }
-h1 { font-weight: 300; font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.5rem); margin: 0.75rem 0 0; }
-h2 { font-size: clamp(1.3rem, 1.05rem + 1.2vw, 2rem); margin: 2.5rem 0 1rem; }
-h3 { font-size: 1.25rem; margin: 1.75rem 0 0.75rem; }
-main { max-width: 62rem; margin: 0 auto; padding: 1rem 1.5rem 4rem; }
-a { color: var(--gs1-link); }
-code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
-pre { background: var(--gs1-tint); border: 1px solid var(--gs1-line); border-radius: 4px; padding: 1rem; overflow-x: auto; line-height: 1.45; }
-.eyebrow { display: block; color: var(--gs1-orange); font-weight: 500; font-size: 0.95rem; letter-spacing: 0.3px; }
-.table-scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; }
-th, td { border: 1px solid var(--gs1-line); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
-th { background: var(--gs1-tint); color: var(--gs1-blue); font-weight: 500; }
-.panel { border: 1px solid var(--gs1-line); border-radius: 4px; padding: 1rem 1.25rem; margin: 1rem 0; }
-.row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; }
-label { display: block; font-weight: 500; color: var(--gs1-blue); margin-bottom: 0.25rem; }
-input[type="text"], select { font: inherit; padding: 0.5rem 0.6rem; border: 1px solid #888b8d; border-radius: 4px; min-width: 0; max-width: 100%; }
-input[type="text"] { width: 22rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--gs1-link); outline-offset: 2px; }
-dl.trace { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 1rem 0 0; }
-dl.trace dt { font-weight: 500; color: var(--gs1-blue); }
-dl.trace dd { margin: 0; overflow-wrap: anywhere; }
-.ok { color: var(--ok); font-weight: 500; }
-.bad { color: var(--bad); font-weight: 500; }
-.status { padding: 0.5rem 0.75rem; border-left: 4px solid var(--gs1-line); background: var(--gs1-tint); }
-footer { border-top: 1px solid var(--gs1-line); padding: 1rem 1.5rem; font-size: 0.9rem; color: #696d73; }
-/* Narrow screens: wide tables scroll inside their own box, never the page. */
+pre code { overflow-wrap: normal; }
+
+.table-scroll { overflow-x: auto; margin: 0 0 1em; background: #ffffff; border: 1px solid var(--gs1-color-ui-3); border-radius: var(--tool-radius); }
 .table-scroll table { min-width: 40rem; }
-.row > div { min-width: 0; max-width: 100%; }
-input[type="text"] { width: min(22rem, 100%); }
-select { width: 100%; }
-main, header { overflow-wrap: break-word; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid var(--gs1-color-ui-3); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+th { background: var(--gs1-color-blue); color: #ffffff; font-weight: 500; }
+
+.row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.field { min-width: 0; }
+@media (min-width: 46rem) { .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+input[type="text"] { font-family: var(--tool-mono); }
+
+dl.trace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.1rem 1rem; margin: 1rem 0 0; }
+dl.trace dt { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gs1-color-blue); margin-top: 0.5rem; }
+dl.trace dd { margin: 0; overflow-wrap: anywhere; }
+@media (min-width: 46rem) {
+  dl.trace { grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; }
+  dl.trace dt { margin-top: 0; padding-top: 0.15rem; }
+}
+
+.ok { color: var(--tool-ok); font-weight: 500; }
+.bad { color: var(--tool-bad-dark); font-weight: 500; }
+.status { padding: 0.75rem 1rem; background: var(--gs1-color-ui-2); border-left: 5px solid var(--gs1-color-orange); border-radius: var(--tool-radius); }

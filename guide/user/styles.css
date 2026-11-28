@@ -22,7 +22,7 @@
 .feature { margin-bottom: 2rem; }
 .feature-steps > li { margin-bottom: 0.6rem; padding-left: 0.2rem; }
 .feature-steps .shot { margin-top: 0.7rem; }
-.link-btn { font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 4px; background: #ffffff; color: #002c6c; border: 1px solid #c4d7ed; vertical-align: middle; }
+.link-btn { font: inherit; min-height: 24px; font-size: 0.75rem; font-weight: 600; cursor: pointer; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 4px; background: #ffffff; color: #002c6c; border: 1px solid #c4d7ed; vertical-align: middle; }
 .link-btn:hover { background: #f0f5fa; border-color: #002c6c; }
 .faq-item { border: 1px solid #c4d7ed; border-radius: 6px; padding: 0.7rem 1rem; margin: 0 0 0.7rem; background: #ffffff; }
 .faq-item h4 { margin: 0 0 0.3rem; }

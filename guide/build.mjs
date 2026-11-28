@@ -162,7 +162,9 @@ const inventory = [
   ['app/src/components/ExplainStandard.vue', 'Section 7.9.1 working, as in Table 7-9.', 'Browser'],
   ['app/src/components/ExplainPriceWeight.vue', 'Sections 7.9.3 and 7.9.4 working, with the factor tables.', 'Browser'],
   ['app/src/components/ExplainCheckCharacters.vue', 'Section 7.9.5 working, as in Figure 7-15.', 'Browser'],
-  ['app/src/styles.css', 'Calculator stylesheet in the ref.gs1.org palette.', 'Browser'],
+  ['app/src/styles.css', 'Rules particular to the calculator: result panel, explanation tables, character grids.', 'Browser'],
+  ['styles/gs1-tool.css', 'Page shell and form controls shared by the calculator and the WebAssembly demo, in the ref.gs1.org layout. Mobile first.', 'Browser'],
+  ['styles/gs1-base-fallback.css', 'Local copy of the stylesheet hosted on ref.gs1.org, in a cascade layer so that it applies only when the hosted file does not load.', 'Browser'],
   ['guide/build.mjs', 'Generates this guide and its method index from the sources.', 'Node'],
   ['docs/errata-section-7.9.md', 'Loose wordings found in section 7.9. None changes a result.', 'Reference'],
 ].map(([path, role, context]) => {

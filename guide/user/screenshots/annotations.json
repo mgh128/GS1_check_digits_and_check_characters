@@ -3,54 +3,54 @@
     "alt": "The check digit calculator as it first opens: an empty form on the left, an empty Result panel on the right and a closed Explain this calculation section below",
     "caption": "The calculator when it first opens.",
     "width": 1440,
-    "height": 900,
+    "height": 1172,
     "annotations": [
       {
         "label": 1,
         "desc": "The form. Here you choose what to check, the mode, and type your value.",
         "xPct": 49.17,
-        "yPct": 27.67,
+        "yPct": 29.96,
         "box": {
-          "xPct": 13.89,
-          "yPct": 27.67,
-          "wPct": 35.28,
-          "hPct": 52.6
+          "xPct": 13.47,
+          "yPct": 29.96,
+          "wPct": 35.69,
+          "hPct": 44.25
         }
       },
       {
         "label": 2,
         "desc": "The Result panel. The check digit and the complete value appear here as you type.",
-        "xPct": 86.11,
-        "yPct": 27.67,
+        "xPct": 86.53,
+        "yPct": 29.96,
         "box": {
           "xPct": 50.83,
-          "yPct": 27.67,
-          "wPct": 35.28,
-          "hPct": 11.59
+          "yPct": 29.96,
+          "wPct": 35.69,
+          "hPct": 9.58
         }
       },
       {
         "label": 3,
         "desc": "Explain this calculation. Open it to see the working, step by step.",
-        "xPct": 86.11,
-        "yPct": 82.94,
+        "xPct": 86.53,
+        "yPct": 76.26,
         "box": {
-          "xPct": 13.89,
-          "yPct": 82.94,
-          "wPct": 72.22,
-          "hPct": 6.6
+          "xPct": 13.47,
+          "yPct": 76.26,
+          "wPct": 73.06,
+          "hPct": 5.06
         }
       },
       {
         "label": 4,
         "desc": "Links to this user guide and to the developer guide.",
-        "xPct": 98.33,
-        "yPct": 1.78,
+        "xPct": 97.78,
+        "yPct": 3.93,
         "box": {
-          "xPct": 82.28,
-          "yPct": 1.78,
-          "wPct": 16.05,
-          "hPct": 3.53
+          "xPct": 78.17,
+          "yPct": 3.93,
+          "wPct": 19.61,
+          "hPct": 3.75
         }
       }
     ]
@@ -58,31 +58,31 @@
   "02_choose_key": {
     "alt": "The form with GTIN-13 chosen in the What do you want to check list, and a hint underneath saying a GTIN-13 has 13 digits including the check digit",
     "caption": "GTIN-13 chosen from the list.",
-    "width": 536,
-    "height": 516,
+    "width": 542,
+    "height": 555,
     "annotations": [
       {
         "label": 1,
         "desc": "The list now shows GTIN-13.",
-        "xPct": 93.47,
-        "yPct": 12.61,
+        "xPct": 92.8,
+        "yPct": 12.21,
         "box": {
-          "xPct": 6.53,
-          "yPct": 12.61,
-          "wPct": 86.94,
-          "hPct": 7.48
+          "xPct": 7.2,
+          "yPct": 12.21,
+          "wPct": 85.61,
+          "hPct": 7.93
         }
       },
       {
         "label": 2,
         "desc": "The hint describes the key: 13 digits, including the check digit.",
-        "xPct": 93.47,
-        "yPct": 21.18,
+        "xPct": 92.8,
+        "yPct": 21.14,
         "box": {
-          "xPct": 6.53,
-          "yPct": 21.18,
-          "wPct": 86.94,
-          "hPct": 9.08
+          "xPct": 7.2,
+          "yPct": 21.14,
+          "wPct": 85.61,
+          "hPct": 8.43
         }
       }
     ]
@@ -90,31 +90,31 @@
   "03_enter_digits": {
     "alt": "The form in Calculate mode with the twelve digits 629104150021 typed into the box labelled Digits without the check digit",
     "caption": "Twelve digits typed, without a check digit.",
-    "width": 536,
-    "height": 516,
+    "width": 542,
+    "height": 555,
     "annotations": [
       {
         "label": 1,
         "desc": "Mode is set to Calculate.",
-        "xPct": 93.47,
-        "yPct": 34.13,
+        "xPct": 92.8,
+        "yPct": 33.18,
         "box": {
-          "xPct": 6.53,
-          "yPct": 34.13,
-          "wPct": 86.94,
-          "hPct": 12.7
+          "xPct": 7.2,
+          "yPct": 33.18,
+          "wPct": 85.61,
+          "hPct": 13.11
         }
       },
       {
         "label": 2,
         "desc": "The twelve digits, typed without spaces.",
-        "xPct": 93.47,
-        "yPct": 56.53,
+        "xPct": 92.8,
+        "yPct": 55.07,
         "box": {
-          "xPct": 6.53,
-          "yPct": 56.53,
-          "wPct": 86.94,
-          "hPct": 7.48
+          "xPct": 7.2,
+          "yPct": 55.07,
+          "wPct": 85.61,
+          "hPct": 7.93
         }
       }
     ]
@@ -122,31 +122,31 @@
   "04_basic_result": {
     "alt": "The Result panel showing check digit 3 and the complete value 6291041500213 with the final 3 highlighted",
     "caption": "The check digit, and the complete GTIN-13.",
-    "width": 536,
-    "height": 268,
+    "width": 542,
+    "height": 285,
     "annotations": [
       {
         "label": 1,
         "desc": "The check digit: 3.",
-        "xPct": 93.47,
-        "yPct": 36.28,
+        "xPct": 92.8,
+        "yPct": 35.31,
         "box": {
-          "xPct": 6.53,
-          "yPct": 36.28,
-          "wPct": 86.94,
-          "hPct": 11.63
+          "xPct": 7.93,
+          "yPct": 35.31,
+          "wPct": 84.87,
+          "hPct": 10.94
         }
       },
       {
         "label": 2,
         "desc": "The complete value. The check digit is highlighted at the end.",
-        "xPct": 42.47,
-        "yPct": 61.49,
+        "xPct": 43.36,
+        "yPct": 61.17,
         "box": {
-          "xPct": 6.53,
-          "yPct": 61.49,
-          "wPct": 35.94,
-          "hPct": 10.44
+          "xPct": 7.93,
+          "yPct": 61.17,
+          "wPct": 35.43,
+          "hPct": 9.47
         }
       }
     ]
@@ -154,19 +154,19 @@
   "05_copy": {
     "alt": "The Result panel after pressing Copy: the button next to the complete value 6291041500213 now reads Copied",
     "caption": "The button confirms the copy.",
-    "width": 536,
-    "height": 268,
+    "width": 542,
+    "height": 285,
     "annotations": [
       {
         "label": 1,
         "desc": "The button reads Copied. The complete value is on your clipboard.",
-        "xPct": 56.42,
-        "yPct": 62.48,
+        "xPct": 58.93,
+        "yPct": 58.45,
         "box": {
-          "xPct": 43.96,
-          "yPct": 62.48,
-          "wPct": 12.46,
-          "hPct": 11.26
+          "xPct": 44.84,
+          "yPct": 58.45,
+          "wPct": 14.09,
+          "hPct": 15.44
         }
       }
     ]
@@ -174,43 +174,43 @@
   "06_verify_valid": {
     "alt": "Verify mode with the complete GTIN-13 6291041500213 entered; the Result panel shows a green Valid message saying the check digit 3 is correct",
     "caption": "A complete value with a correct check digit.",
-    "width": 1068,
-    "height": 516,
+    "width": 1080,
+    "height": 579,
     "annotations": [
       {
         "label": 1,
         "desc": "Mode is set to Verify.",
-        "xPct": 46.91,
-        "yPct": 34.13,
+        "xPct": 46.57,
+        "yPct": 31.81,
         "box": {
-          "xPct": 3.28,
-          "yPct": 34.13,
-          "wPct": 43.63,
-          "hPct": 12.7
+          "xPct": 3.61,
+          "yPct": 31.81,
+          "wPct": 42.96,
+          "hPct": 12.56
         }
       },
       {
         "label": 2,
         "desc": "The complete number, including its last digit.",
-        "xPct": 46.91,
-        "yPct": 56.53,
+        "xPct": 46.57,
+        "yPct": 52.79,
         "box": {
-          "xPct": 3.28,
-          "yPct": 56.53,
-          "wPct": 43.63,
-          "hPct": 7.48
+          "xPct": 3.61,
+          "yPct": 52.79,
+          "wPct": 42.96,
+          "hPct": 7.6
         }
       },
       {
         "label": 3,
         "desc": "Valid: the last digit is the correct check digit.",
-        "xPct": 96.72,
-        "yPct": 14.33,
+        "xPct": 96.39,
+        "yPct": 13.45,
         "box": {
-          "xPct": 53.09,
-          "yPct": 14.33,
-          "wPct": 43.63,
-          "hPct": 8.76
+          "xPct": 53.8,
+          "yPct": 13.45,
+          "wPct": 42.59,
+          "hPct": 8.37
         }
       }
     ]
@@ -218,31 +218,31 @@
   "07_verify_not_valid": {
     "alt": "Verify mode with 6291041500218 entered; the Result panel shows a red Not valid message saying the check digit is 8 but the calculation gives 3, and shows the value with the correct check",
     "caption": "A complete value with a wrong check digit.",
-    "width": 1068,
-    "height": 516,
+    "width": 1080,
+    "height": 579,
     "annotations": [
       {
         "label": 1,
         "desc": "Not valid. The message gives the digit you entered and the digit it should be.",
-        "xPct": 96.72,
-        "yPct": 14.33,
+        "xPct": 96.39,
+        "yPct": 13.45,
         "box": {
-          "xPct": 53.09,
-          "yPct": 14.33,
-          "wPct": 43.63,
-          "hPct": 8.76
+          "xPct": 53.8,
+          "yPct": 13.45,
+          "wPct": 42.59,
+          "hPct": 13.42
         }
       },
       {
         "label": 2,
         "desc": "Value with the correct check: your value with the last digit put right.",
-        "xPct": 71.13,
-        "yPct": 43.07,
+        "xPct": 71.58,
+        "yPct": 45.6,
         "box": {
-          "xPct": 53.09,
-          "yPct": 43.07,
-          "wPct": 18.04,
-          "hPct": 5.43
+          "xPct": 53.8,
+          "yPct": 45.6,
+          "wPct": 17.78,
+          "hPct": 4.66
         }
       }
     ]
@@ -250,43 +250,43 @@
   "08_explain": {
     "alt": "The Explain this calculation section open for 629104150021: a grid of positions, digits, multipliers 1 and 3 and products, then the sum 57 and the subtraction 60 minus 57 equals 3",
     "caption": "The working for a GTIN-13, in three steps.",
-    "width": 1068,
-    "height": 651,
+    "width": 1080,
+    "height": 710,
     "annotations": [
       {
         "label": 1,
         "desc": "Select this heading to open or close the explanation.",
-        "xPct": 98.6,
-        "yPct": 2.3,
+        "xPct": 98.61,
+        "yPct": 2.11,
         "box": {
-          "xPct": 1.4,
-          "yPct": 2.3,
-          "wPct": 97.19,
-          "hPct": 8.97
+          "xPct": 1.39,
+          "yPct": 2.11,
+          "wPct": 97.22,
+          "hPct": 8.22
         }
       },
       {
         "label": 2,
         "desc": "Step 1: each digit, its multiplier and their product.",
-        "xPct": 63.27,
-        "yPct": 32.7,
+        "xPct": 63.55,
+        "yPct": 34.55,
         "box": {
-          "xPct": 3.28,
-          "yPct": 32.7,
-          "wPct": 60,
-          "hPct": 23.62
+          "xPct": 3.61,
+          "yPct": 34.55,
+          "wPct": 59.94,
+          "hPct": 23.48
         }
       },
       {
         "label": 3,
         "desc": "The conclusion: the check digit.",
-        "xPct": 96.72,
-        "yPct": 85.84,
+        "xPct": 96.39,
+        "yPct": 86,
         "box": {
-          "xPct": 3.28,
-          "yPct": 85.84,
-          "wPct": 93.45,
-          "hPct": 6.94
+          "xPct": 3.61,
+          "yPct": 86,
+          "wPct": 92.78,
+          "hPct": 6.82
         }
       }
     ]
@@ -294,43 +294,43 @@
   "09_serial": {
     "alt": "GRAI chosen in Calculate mode with 401234500001 as the digits and AB-12/x in the serial component box; the complete value is 4012345000016AB-12/x with the 6 highlighted in the middle",
     "caption": "A GRAI with a serial component.",
-    "width": 1068,
-    "height": 680,
+    "width": 1080,
+    "height": 748,
     "annotations": [
       {
         "label": 1,
         "desc": "The twelve digits before the check digit.",
-        "xPct": 46.91,
-        "yPct": 49.75,
+        "xPct": 46.57,
+        "yPct": 47.15,
         "box": {
-          "xPct": 3.28,
-          "yPct": 49.75,
-          "wPct": 43.63,
-          "hPct": 5.68
+          "xPct": 3.61,
+          "yPct": 47.15,
+          "wPct": 42.96,
+          "hPct": 5.89
         }
       },
       {
         "label": 2,
         "desc": "The serial component. It is optional.",
-        "xPct": 46.91,
-        "yPct": 64.18,
+        "xPct": 46.57,
+        "yPct": 60.84,
         "box": {
-          "xPct": 3.28,
-          "yPct": 64.18,
-          "wPct": 43.63,
-          "hPct": 5.68
+          "xPct": 3.61,
+          "yPct": 60.84,
+          "wPct": 42.96,
+          "hPct": 5.89
         }
       },
       {
         "label": 3,
         "desc": "The check digit sits at position 13, before the serial component.",
-        "xPct": 80.6,
-        "yPct": 24.24,
+        "xPct": 80.91,
+        "yPct": 23.32,
         "box": {
-          "xPct": 53.09,
-          "yPct": 24.24,
-          "wPct": 27.51,
-          "hPct": 4.12
+          "xPct": 53.8,
+          "yPct": 23.32,
+          "wPct": 27.12,
+          "hPct": 3.61
         }
       }
     ]
@@ -338,31 +338,31 @@
   "10_price_weight": {
     "alt": "Five-digit price/weight field chosen with 14685 entered; the Result panel shows check digit 6 and a note that section 2.1 calls it the price verifier digit or measure verifier digit",
     "caption": "The check digit of a five-digit price field.",
-    "width": 1068,
-    "height": 501,
+    "width": 1080,
+    "height": 571,
     "annotations": [
       {
         "label": 1,
         "desc": "Five-digit price/weight field (7.9.4).",
-        "xPct": 46.91,
-        "yPct": 12.96,
+        "xPct": 46.57,
+        "yPct": 11.87,
         "box": {
-          "xPct": 3.28,
-          "yPct": 12.96,
-          "wPct": 43.63,
-          "hPct": 7.7
+          "xPct": 3.61,
+          "yPct": 11.87,
+          "wPct": 42.96,
+          "hPct": 7.71
         }
       },
       {
         "label": 2,
         "desc": "The check digit for the field 14685.",
-        "xPct": 96.72,
-        "yPct": 19.4,
+        "xPct": 96.39,
+        "yPct": 17.64,
         "box": {
-          "xPct": 53.09,
-          "yPct": 19.4,
-          "wPct": 43.63,
-          "hPct": 6.22
+          "xPct": 53.8,
+          "yPct": 17.64,
+          "wPct": 42.59,
+          "hPct": 5.47
         }
       }
     ]
@@ -370,31 +370,31 @@
   "11_check_character_pair": {
     "alt": "GMN chosen in Verify mode with 1987654Ad4X4bL5ttr2310c2K entered; the Result panel shows Valid and the check character pair 2K",
     "caption": "A Global Model Number with its two check characters.",
-    "width": 1068,
-    "height": 516,
+    "width": 1080,
+    "height": 579,
     "annotations": [
       {
         "label": 1,
         "desc": "The complete GMN. Capital and small letters must be kept as they are.",
-        "xPct": 46.91,
-        "yPct": 56.53,
+        "xPct": 46.57,
+        "yPct": 52.79,
         "box": {
-          "xPct": 3.28,
-          "yPct": 56.53,
-          "wPct": 43.63,
-          "hPct": 7.48
+          "xPct": 3.61,
+          "yPct": 52.79,
+          "wPct": 42.96,
+          "hPct": 7.6
         }
       },
       {
         "label": 2,
         "desc": "Valid: the last two characters, 2K, are the correct pair.",
-        "xPct": 96.72,
-        "yPct": 14.33,
+        "xPct": 96.39,
+        "yPct": 13.45,
         "box": {
-          "xPct": 53.09,
-          "yPct": 14.33,
-          "wPct": 43.63,
-          "hPct": 8.76
+          "xPct": 53.8,
+          "yPct": 13.45,
+          "wPct": 42.59,
+          "hPct": 8.37
         }
       }
     ]
@@ -402,31 +402,31 @@
   "12_both_backends": {
     "alt": "Both, and compare selected under Calculate with; the Result panel says Calculated with JavaScript + WebAssembly and JavaScript and WebAssembly give the same result",
     "caption": "Both implementations run and compared.",
-    "width": 1068,
-    "height": 501,
+    "width": 1080,
+    "height": 571,
     "annotations": [
       {
         "label": 1,
         "desc": "Calculate with: Both, and compare.",
-        "xPct": 46.91,
-        "yPct": 68.89,
+        "xPct": 46.57,
+        "yPct": 64.99,
         "box": {
-          "xPct": 3.28,
-          "yPct": 68.89,
-          "wPct": 43.63,
-          "hPct": 20.14
+          "xPct": 3.61,
+          "yPct": 64.99,
+          "wPct": 42.96,
+          "hPct": 20.46
         }
       },
       {
         "label": 2,
         "desc": "The two implementations agree.",
-        "xPct": 96.72,
-        "yPct": 48.89,
+        "xPct": 96.39,
+        "yPct": 45.21,
         "box": {
-          "xPct": 53.09,
-          "yPct": 48.89,
-          "wPct": 43.63,
-          "hPct": 7.22
+          "xPct": 53.8,
+          "yPct": 45.21,
+          "wPct": 42.59,
+          "hPct": 6.34
         }
       }
     ]
@@ -434,31 +434,31 @@
   "13_error_state": {
     "alt": "A GTIN-13 typed with spaces as 6291041 50021 3; the box has a red border, a message says only the digits 0 to 9 are allowed and character 8 is not a digit, and a button offers to remove spaces, brackets and hyphens",
     "caption": "A value pasted with spaces.",
-    "width": 536,
-    "height": 587,
+    "width": 542,
+    "height": 664,
     "annotations": [
       {
         "label": 1,
         "desc": "The message says which character is the problem.",
-        "xPct": 93.47,
-        "yPct": 57.48,
+        "xPct": 92.8,
+        "yPct": 53.63,
         "box": {
-          "xPct": 6.53,
-          "yPct": 57.48,
-          "wPct": 86.94,
-          "hPct": 4.43
+          "xPct": 7.2,
+          "yPct": 53.63,
+          "wPct": 85.61,
+          "hPct": 8.81
         }
       },
       {
         "label": 2,
         "desc": "Remove spaces, brackets and hyphens: cleans the value for you.",
-        "xPct": 58.39,
-        "yPct": 63.54,
+        "xPct": 59.37,
+        "yPct": 63.89,
         "box": {
-          "xPct": 6.53,
-          "yPct": 63.54,
-          "wPct": 51.86,
-          "hPct": 6.5
+          "xPct": 7.2,
+          "yPct": 63.89,
+          "wPct": 52.17,
+          "hPct": 6.63
         }
       }
     ]
@@ -466,31 +466,31 @@
   "14_after_tidy": {
     "alt": "After pressing the remove spaces button the value reads 6291041500213 and the Result panel shows Valid",
     "caption": "The same value after one press of the button.",
-    "width": 1068,
-    "height": 516,
+    "width": 1080,
+    "height": 579,
     "annotations": [
       {
         "label": 1,
         "desc": "The spaces have gone.",
-        "xPct": 46.91,
-        "yPct": 56.53,
+        "xPct": 46.57,
+        "yPct": 52.79,
         "box": {
-          "xPct": 3.28,
-          "yPct": 56.53,
-          "wPct": 43.63,
-          "hPct": 7.48
+          "xPct": 3.61,
+          "yPct": 52.79,
+          "wPct": 42.96,
+          "hPct": 7.6
         }
       },
       {
         "label": 2,
         "desc": "The value can now be checked, and it is valid.",
-        "xPct": 96.72,
-        "yPct": 14.33,
+        "xPct": 96.39,
+        "yPct": 13.45,
         "box": {
-          "xPct": 53.09,
-          "yPct": 14.33,
-          "wPct": 43.63,
-          "hPct": 8.76
+          "xPct": 53.8,
+          "yPct": 13.45,
+          "wPct": 42.59,
+          "hPct": 8.37
         }
       }
     ]
@@ -498,31 +498,31 @@
   "15_load_example": {
     "alt": "The standard check digit calculation chosen, with the example 37610425002123456 from the specification loaded into the value box",
     "caption": "The worked example from the specification, loaded with one press.",
-    "width": 536,
-    "height": 501,
+    "width": 542,
+    "height": 547,
     "annotations": [
       {
         "label": 1,
         "desc": "Load the example from the specification.",
-        "xPct": 58.84,
-        "yPct": 57.29,
+        "xPct": 59.81,
+        "yPct": 56.14,
         "box": {
-          "xPct": 6.53,
-          "yPct": 57.29,
-          "wPct": 52.31,
-          "hPct": 7.62
+          "xPct": 7.2,
+          "yPct": 56.14,
+          "wPct": 52.61,
+          "hPct": 8.05
         }
       },
       {
         "label": 2,
         "desc": "The example from Table 7-9.",
-        "xPct": 93.47,
-        "yPct": 47.68,
+        "xPct": 92.8,
+        "yPct": 46.33,
         "box": {
-          "xPct": 6.53,
-          "yPct": 47.68,
-          "wPct": 86.94,
-          "hPct": 7.7
+          "xPct": 7.2,
+          "yPct": 46.33,
+          "wPct": 85.61,
+          "hPct": 8.05
         }
       }
     ]

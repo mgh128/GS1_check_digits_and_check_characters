@@ -372,6 +372,31 @@
       clearSearch: function () { this.search = ''; },
       isActive: function (id) { return this.activeSection === id; },
       handleScroll: function () { this.showBackToTop = window.scrollY > 350; },
+      /*
+       * Code samples and wide tables scroll inside their own box. A box that really does scroll is
+       * made a tab stop with a name, so that keyboard users can reach it and scroll it with the arrow
+       * keys. Boxes that fit are left alone, so the tab order stays short.
+       */
+      markScrollable: function () {
+        var boxes = document.querySelectorAll('#guide-app pre, #guide-app .data-table-wrapper');
+        for (var i = 0; i < boxes.length; i++) {
+          var box = boxes[i];
+          var scrolls = box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1;
+          if (scrolls && !box.hasAttribute('tabindex')) {
+            box.setAttribute('tabindex', '0');
+            box.setAttribute('role', 'group');
+            box.setAttribute('aria-label', box.tagName === 'PRE' ? 'Code sample, scrollable' : 'Table, scrollable');
+            box.setAttribute('data-scroll-stop', '');
+          } else if (!scrolls && box.hasAttribute('data-scroll-stop')) {
+            ['tabindex', 'role', 'aria-label', 'data-scroll-stop'].forEach(function (name) { box.removeAttribute(name); });
+          }
+        }
+      },
+      scheduleMarkScrollable: function () {
+        var self = this;
+        clearTimeout(this.scrollableTimer);
+        this.scrollableTimer = setTimeout(function () { self.markScrollable(); }, 150);
+      },
       handleGlobalKeydown: function (event) {
         if (this.lightbox) {
           if (event.key === 'Escape') { event.preventDefault(); this.closeLightbox(); }
@@ -469,6 +494,8 @@
       this.loadEngine();
       this.engineTimer = setTimeout(function () { if (self.engineState === 'loading') self.engineState = 'error'; }, 15000);
       window.addEventListener('scroll', this.handleScroll, { passive: true });
+      window.addEventListener('resize', this.scheduleMarkScrollable);
+      this.scheduleMarkScrollable();
       document.addEventListener('keydown', this.handleGlobalKeydown);
       if ('IntersectionObserver' in window) {
         this.observer = new IntersectionObserver(function (entries) {
@@ -491,9 +518,13 @@
       }
     },
 
+    updated: function () { this.scheduleMarkScrollable(); },
+
     beforeUnmount: function () {
       clearTimeout(this.engineTimer);
       window.removeEventListener('scroll', this.handleScroll);
+      window.removeEventListener('resize', this.scheduleMarkScrollable);
+      clearTimeout(this.scrollableTimer);
       document.removeEventListener('keydown', this.handleGlobalKeydown);
       if (this.observer) this.observer.disconnect();
     },
@@ -518,6 +549,8 @@
     emits: ['go'],
     computed: {
       index: function () { return SECTIONS.map(function (s) { return s.id; }).indexOf(this.current); },
+      /* Each of these navigation regions needs its own name, or assistive technology lists eight identical ones. */
+      title: function () { return SECTIONS[this.index].title; },
       previous: function () { return this.index > 0 ? SECTIONS[this.index - 1] : null; },
       next: function () { return this.index < SECTIONS.length - 1 ? SECTIONS[this.index + 1] : null; },
     },

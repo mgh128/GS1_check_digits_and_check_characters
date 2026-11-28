@@ -1,5 +1,5 @@
 <template>
-  <details class="explain" :open="open" @toggle="open = $event.target.open">
+  <details class="explain gs1-card" :open="open" @toggle="open = $event.target.open">
     <summary>{{ m.explainSummary }}</summary>
     <div v-if="open" class="explain-body">
       <p v-if="!result" class="hint">{{ m.explainEmpty }}</p>

@@ -1,5 +1,5 @@
 <template>
-  <section class="panel result" aria-labelledby="result-heading">
+  <section class="panel result gs1-card" aria-labelledby="result-heading">
     <h2 id="result-heading">{{ m.resultHeading }}</h2>
     <div aria-live="polite">
       <p v-if="!result" class="hint">{{ m.resultEmpty }}</p>

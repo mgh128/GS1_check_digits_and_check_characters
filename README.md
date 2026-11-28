@@ -239,9 +239,34 @@ npm run app:build     # static files in app/dist
 
 The build in `app/dist` uses relative URLs only, so it can be served from any
 path. `gs1-check.wasm` should be served as `application/wasm`; the app still
-works if it is not. The page links `/styles/base.css` so that it picks up the
-ref.gs1.org styling when hosted there, and its own stylesheet uses the same
-colours everywhere else.
+works if it is not.
+
+### Styling and accessibility
+
+The calculator and the WebAssembly demo page use the layout of the tools on
+ref.gs1.org: the corporate header with the GS1 logo, the orange title banner,
+white cards on a pale blue page and a centred footer.
+
+- Both pages link `https://ref.gs1.org/styles/base.css` and take the GS1
+  palette, typeface and type scale from it. The logo is also served by
+  ref.gs1.org.
+- `styles/gs1-base-fallback.css` is a local copy of that stylesheet inside a
+  CSS cascade layer. Rules in a layer lose to rules outside one, so the copy
+  only takes effect when the hosted file cannot be loaded, for example
+  offline. No script is involved. Its header says how to refresh it.
+- `styles/gs1-tool.css` holds the page shell and form controls that the two
+  pages share, and `app/src/styles.css` and `wasm/demo/demo.css` hold what is
+  particular to each. All three are written mobile first.
+
+The pages are built to WCAG 2.2 level AA: a skip link, one `h1` and ordered
+headings, landmarks, labelled controls, errors announced and tied to their
+field, a visible focus outline, text contrast of at least 4.5:1, touch targets
+of at least 44 pixels, reflow down to 320 pixels wide, and support for reduced
+motion and forced colours. The notes at the top of `styles/gs1-tool.css` list
+the rules to keep when changing colours or sizes. One deliberate difference
+from ref.gs1.org: the title banner uses the palette's accessible orange
+(`--gs1-color-orange-accessible`), on which white text reaches 4.6:1; on the
+brand orange it would reach 3.2:1.
 
 All interface text lives in `app/src/messages.js`.
 

@@ -22,8 +22,6 @@ const dir = join(dirname(fileURLToPath(import.meta.url)), 'screenshots');
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 });
-// Away from ref.gs1.org the site stylesheet is absent; block it so the capture does not wait for it.
-await page.route('**/styles/base.css', (route) => route.abort());
 const shot = async (name) => {
   await page.waitForTimeout(200); // let the explanation finish laying out
   await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true });

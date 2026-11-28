@@ -311,7 +311,7 @@
           { symptom: 'CI fails at "Committed gs1-check.wasm matches a fresh build"', cause: 'wasm/src/lib.rs changed without rebuilding the module.', fix: 'Run npm run build:wasm and commit wasm/gs1-check.wasm.' },
           { symptom: 'CI fails at "Developer guide is up to date"', cause: 'An engine file, a recipe or a guide source changed without regenerating the guide.', fix: 'Run npm run guide:build and commit app/public/developer-guide/.' },
           { symptom: 'The guide or the calculator shows old content after a deployment', cause: 'The guide service worker serves its cache first. The cache name is a hash of the guide files, so a new build replaces it on the next visit, after the old tabs close.', fix: 'Reload once more, or clear site data. If the hash did not change, the new files were not uploaded.' },
-          { symptom: 'A 404 for /styles/base.css in the browser console', cause: 'The calculator links the ref.gs1.org site stylesheet, which exists only on that site.', fix: 'Harmless. The calculator falls back to its own stylesheet.' },
+          { symptom: 'The calculator shows no GS1 logo, or its text is in Verdana', cause: 'The logo and the stylesheet https://ref.gs1.org/styles/base.css are served by ref.gs1.org. Offline, or where that host is blocked, neither loads; the GS1 typeface itself is licensed for ref.gs1.org only.', fix: 'Nothing is broken: styles/gs1-base-fallback.css supplies the same colours and layout, and the site name stands in for the logo.' },
         ],
       };
     },
@@ -731,6 +731,31 @@
       },
       clearSearch: function () { this.search = ''; },
       handleScroll: function () { this.showBackToTop = window.scrollY > 350; },
+      /*
+       * Code samples and wide tables scroll inside their own box. A box that really does scroll is
+       * made a tab stop with a name, so that keyboard users can reach it and scroll it with the arrow
+       * keys. Boxes that fit are left alone, so the tab order stays short.
+       */
+      markScrollable: function () {
+        var boxes = document.querySelectorAll('#guide-app pre, #guide-app .data-table-wrapper');
+        for (var i = 0; i < boxes.length; i++) {
+          var box = boxes[i];
+          var scrolls = box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1;
+          if (scrolls && !box.hasAttribute('tabindex')) {
+            box.setAttribute('tabindex', '0');
+            box.setAttribute('role', 'group');
+            box.setAttribute('aria-label', box.tagName === 'PRE' ? 'Code sample, scrollable' : 'Table, scrollable');
+            box.setAttribute('data-scroll-stop', '');
+          } else if (!scrolls && box.hasAttribute('data-scroll-stop')) {
+            ['tabindex', 'role', 'aria-label', 'data-scroll-stop'].forEach(function (name) { box.removeAttribute(name); });
+          }
+        }
+      },
+      scheduleMarkScrollable: function () {
+        var self = this;
+        clearTimeout(this.scrollableTimer);
+        this.scrollableTimer = setTimeout(function () { self.markScrollable(); }, 150);
+      },
       handleGlobalKeydown: function (event) {
         var tag = event.target && event.target.tagName;
         var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -896,6 +921,8 @@
       }, 15000);
 
       window.addEventListener('scroll', this.handleScroll, { passive: true });
+      window.addEventListener('resize', this.scheduleMarkScrollable);
+      this.scheduleMarkScrollable();
       document.addEventListener('keydown', this.handleGlobalKeydown);
 
       if ('IntersectionObserver' in window) {
@@ -921,9 +948,13 @@
       }
     },
 
+    updated: function () { this.scheduleMarkScrollable(); },
+
     beforeUnmount: function () {
       clearTimeout(this.engineTimer);
       window.removeEventListener('scroll', this.handleScroll);
+      window.removeEventListener('resize', this.scheduleMarkScrollable);
+      clearTimeout(this.scrollableTimer);
       document.removeEventListener('keydown', this.handleGlobalKeydown);
       if (this.observer) this.observer.disconnect();
     },
