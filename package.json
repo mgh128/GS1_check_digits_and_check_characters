@@ -32,6 +32,7 @@
     "app:install": "npm --prefix app ci",
     "app:dev": "npm --prefix app run dev",
     "app:test": "npm --prefix app test",
-    "app:build": "npm --prefix app run build"
+    "app:build": "npm --prefix app run build",
+    "pages:build": "node scripts/build-pages.mjs"
   }
 }
