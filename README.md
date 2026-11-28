@@ -334,6 +334,19 @@ The repository's Pages source has to be set to **GitHub Actions** once, under
 Settings > Pages. Every URL in the build is relative, so the same files work
 under any path on any static host.
 
+## Hosting on your own Apache server
+
+`npm run apache:build` assembles the same site in `_site/` and adds an
+`.htaccess` file that serves the WebAssembly module as `application/wasm`,
+compresses text and WebAssembly, sets caching, and adds security headers
+including a Content Security Policy. Upload the folder to any path on an
+Apache 2.x server. `npm run apache:package` wraps it in
+`gs1-check-digits-apache.tar.gz`, and the Pages workflow attaches the same
+package to each run as the artifact **apache-site**.
+
+Step-by-step instructions, the server requirements and the checks to run after
+uploading are in [deploy/apache/README.md](deploy/apache/README.md).
+
 ## Test vectors
 
 `vectors/test-vectors.json` is the single source of truth that every
